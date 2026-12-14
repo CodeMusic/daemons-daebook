@@ -3,17 +3,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 
-import type { Post, Profile, WorkItem } from '../api';
+import type { Moment, Post, Profile, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
-import { wordsToSend, writes } from '../model';
-import { PostItem, WorkItemCard } from '../ui/Item';
+import { weave, wordsToSend, writes } from '../model';
+import { MomentCard, PostItem, WorkItemCard } from '../ui/Item';
 import { THEME } from '../ui/theme';
 
-type Row = { kind: 'post'; p: Post } | { kind: 'work'; w: WorkItem };
+type Row = { kind: 'post'; p: Post } | { kind: 'moment'; m: Moment } | { kind: 'work'; w: WorkItem };
 
 export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; by?: string }) {
   const { api, side, say, me } = useDaebook(), t = THEME[side];
   const [rows, setRows] = useState<Row[]>([]), [more, setMore] = useState(false), [busy, setBusy] = useState(false);
+  const [moments, setMoments] = useState<Moment[]>([]);
 
   const load = useCallback(async (before?: string) => {
     setBusy(true);
@@ -21,6 +22,7 @@ export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; b
       if (side === 'life') {
         const f = await api.life(before, by);
         onProfiles(f.profiles);
+        if (!before) setMoments(f.moments ?? []);
         const got: Row[] = f.posts.map((p) => ({ kind: 'post', p }));
         setRows((r) => (before ? [...r, ...got] : got)); setMore(f.more);
       } else {
@@ -31,16 +33,18 @@ export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; b
     } catch (e) { say((e as Error).message); } finally { setBusy(false); }
   }, [api, side, by]);
 
-  useEffect(() => { setRows([]); load(); }, [load]);
-  const idOf = (r: Row) => (r.kind === 'post' ? r.p.id : r.w.id);
+  useEffect(() => { setRows([]); setMoments([]); load(); }, [load]);
+  const idOf = (r: Row) => (r.kind === 'post' ? r.p.id : r.kind === 'moment' ? r.m.id : r.w.id);
+  // the daemons befriending each other, woven into the life feed by time
+  const shown: Row[] = side === 'life' && !by ? weave(rows.flatMap((r) => (r.kind === 'post' ? [r.p] : [])), moments, more) : rows;
 
   return (
     <FlatList
-      data={rows}
+      data={shown}
       keyExtractor={idOf}
       contentContainerStyle={{ padding: 12 }}
       ListHeaderComponent={side === 'life' && !by && writes(me) ? <Composer onPosted={() => load()} /> : null}
-      renderItem={({ item }) => (item.kind === 'post' ? <PostItem p={item.p} /> : <WorkItemCard w={item.w} />)}
+      renderItem={({ item }) => (item.kind === 'post' ? <PostItem p={item.p} /> : item.kind === 'moment' ? <MomentCard m={item.m} /> : <WorkItemCard w={item.w} />)}
       refreshControl={<RefreshControl refreshing={busy && rows.length === 0} onRefresh={() => load()} tintColor={t.dim} />}
       onEndReached={() => { if (more && !busy && rows.length) load(idOf(rows[rows.length - 1])); }}
       ListEmptyComponent={busy ? null : <Text style={{ color: t.dim, textAlign: 'center', marginTop: 40 }}>

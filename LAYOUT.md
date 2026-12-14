@@ -7,6 +7,7 @@
 | `tools/copy_daemons.py` | copies the daemons (names, types, sprites, type colours) and `sayable()` from daemons-companion; `--check` says what is stale |
 | `app/App.tsx`, `app/index.ts` | the app's frame: THE SWITCH, the four tabs, a daemon's profile over them |
 | `app/app.json`, `app/package.json`, `app/tsconfig.json`, `app/vitest.config.mts` | Expo's and the tests' settings |
+| `app/plugins/withScenes.js` | the Expo config plugin that gives iOS 27 its scene life cycle (the companion's own, copied) |
 | `app/assets/` | the icon and the splash (DRAFT); `sounds/`, made by `tools/make_sounds.py` |
 | `app/src/api.ts` | the one door: the site's `/api/daebook`, the visitor's token, the shapes it answers with |
 | `app/src/model.ts` | pure: the sides' names, the faces' words, names, ALERTS worked out on the phone |

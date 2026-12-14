@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Card, LifeFeed, Post, WorkFeed } from './api';
 import { LIFE_FACES, WORK_MARKS } from './api';
-import { FACE, ago, alertsOf, commentsShown, countsOf, flip, moodBar, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace, wordsToSend, writes } from './model';
+import { FACE, ago, alertsOf, commentsShown, countsOf, flip, momentWords, moodBar, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace, weave, wordsToSend, writes } from './model';
 
 const post = (id: string, by: string, at: string): Post => ({
   id, by, at, side: 'life', words: `words ${id}`, mark: null, about: null, link: null, place: null, tags: [], picture: null,
@@ -118,5 +118,15 @@ describe('employment (the daemon apps, stage 5.2)', () => {
     expect(e.employers).toEqual(['MANIFOLD: Engineer', 'CALLOW SCHOOL: teacher']);
     expect(e.certificates).toEqual(['CS-0001 · The house course · 83 (B) · 2026-12-14']);
     expect(e.staffRoom).toBe('packet, sentry');
+  });
+  it('weaves the daemons befriending each other into the life feed by time, once the posts reach back to it', () => {
+    const posts = [post('p2', 'lane:game', '2026-12-14T12:00:00Z'), post('p1', 'lane:app', '2026-12-14T10:00:00Z')];
+    const m = (id: string, at: string) => ({ id, from: 'lane:app', to: 'lane:story', at, state: 'friends' as const });
+    const rows = weave(posts, [m('f1', '2026-12-14T11:00:00Z'), m('f0', '2026-12-14T09:00:00Z')], true);
+    expect(rows.map((r) => (r.kind === 'post' ? r.p.id : r.m.id))).toEqual(['p2', 'f1', 'p1']);
+    expect(weave(posts, [m('f0', '2026-12-14T09:00:00Z')], false).at(-1)).toMatchObject({ kind: 'moment' });
+    const name = (w: string) => w.slice(5).toUpperCase();
+    expect(momentWords(m('f', ''), name)).toBe('APP and STORY are friends now');
+    expect(momentWords({ ...m('f', ''), state: 'asked' }, name)).toBe('APP asked STORY to be friends');
   });
 });
