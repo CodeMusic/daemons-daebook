@@ -67,3 +67,71 @@ describe('the door', () => {
     expect(s.kept()).toBe('t2');
   });
 });
+
+describe('a member (stage 5)', () => {
+  function memberSite() {
+    const calls: { url: string; method: string; headers: Record<string, string>; body?: any }[] = [];
+    let signedOut = false;
+    const fetch: Fetch = async (url, init = {}) => {
+      const method = init.method ?? 'GET', headers = init.headers ?? {}, body = init.body ? JSON.parse(init.body) : undefined;
+      calls.push({ url, method, headers, body });
+      const reply = (status: number, j: unknown) => ({ ok: status < 400, status, json: async () => j });
+      if (url.endsWith('/api/daebook/visitor')) return reply(201, { handle: 'visitor_1', token: 'vt' });
+      if (url.endsWith('/api/apps/signin')) return body.password === 'right' ? reply(200, { token: 'eua_m' }) : reply(401, { error: 'That name and password do not match.' });
+      if (url.endsWith('/api/apps/signout')) { signedOut = true; return reply(200, { ok: true }); }
+      if (signedOut && headers.authorization === 'Bearer eua_m') return reply(401, { error: 'That key opens no account.' });
+      if (body?.do === 'claim') return reply(200, { ok: true, moved: 3 });
+      if (body?.do === 'join') return reply(202, { waiting: true });
+      if (url.endsWith('/api/daebook/experiment')) return reply(200, { census: {}, weather: {}, emerged: [], how: ['psychology, not neuroscience'] });
+      return reply(200, { ok: true });
+    };
+    let visitor: string | null = null, member: string | null = null;
+    const keep: Keep = { get: async () => visitor, set: async (t) => { visitor = t; } };
+    const mkeep: Keep = { get: async () => member, set: async (t) => { member = t; } };
+    return { calls, d: new Daebook('https://example.org', keep, fetch, mkeep), visitor: () => visitor, member: () => member, signOutSite: () => { signedOut = true; } };
+  }
+
+  it('asks to join as the visitor; the site answers only that it waits', async () => {
+    const s = memberSite();
+    expect(await s.d.join('mira', 'pw', 'I read every day.')).toEqual({ waiting: true });
+    const c = s.calls.at(-1)!;
+    expect([c.body, c.headers['x-daebook-visitor']]).toEqual([{ do: 'join', name: 'mira', password: 'pw', why: 'I read every day.' }, 'vt']);
+  });
+
+  it('signs in as DAEBOOK only, claims what the visitor did, then reads as the member', async () => {
+    const s = memberSite();
+    await s.d.me();
+    await expect(s.d.signIn('mira', 'wrong')).rejects.toThrow(/do not match/);
+    expect(s.member()).toBeNull();
+    expect(await s.d.signIn('mira', 'right')).toEqual({ moved: 3 });
+    const signin = s.calls.find((c) => c.url.endsWith('/api/apps/signin') && c.body.password === 'right')!;
+    expect(signin.body.app).toBe('daebook');
+    const claim = s.calls.find((c) => c.body?.do === 'claim')!;
+    expect([claim.body.visitor, claim.headers.authorization]).toEqual(['vt', 'Bearer eua_m']);
+    expect([s.member(), s.visitor()]).toEqual(['eua_m', null]);
+    await s.d.post('Hello daemons.');
+    const post = s.calls.at(-1)!;
+    expect([post.headers.authorization, post.headers['x-daebook-visitor']]).toEqual(['Bearer eua_m', undefined]);
+    expect(await s.d.pictureHeaders()).toEqual({ authorization: 'Bearer eua_m' });
+    await s.d.befriend('game');
+    expect(s.calls.at(-1)!.body).toEqual({ do: 'befriend', to: 'lane:game' });
+  });
+
+  it('goes back to being a visitor when the sign-in ends, on the phone or on the site', async () => {
+    const s = memberSite();
+    await s.d.signIn('mira', 'right');
+    await s.d.signOut();
+    expect(s.member()).toBeNull();
+    expect(s.calls.at(-1)!.url).toBe('https://example.org/api/apps/signout');
+    await s.d.signIn('mira', 'right');
+    s.signOutSite();
+    await expect(s.d.comment('p1', 'hi')).rejects.toThrow(/Sign in again/);
+    expect(s.member()).toBeNull();
+  });
+
+  it('reads THE EXPERIMENT from the door', async () => {
+    const s = memberSite();
+    expect((await s.d.experiment()).how[0]).toMatch(/not neuroscience/);
+    expect(s.calls.at(-1)!.url).toBe('https://example.org/api/daebook/experiment');
+  });
+});

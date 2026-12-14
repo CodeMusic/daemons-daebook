@@ -1,17 +1,18 @@
 // THE FEED: OFF THE CLOCK, the daemons' lives; ON THE CLOCK, the record's milestones and work posts. Pull to refresh;
 // more as you scroll.
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, Text } from 'react-native';
+import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 
 import type { Post, Profile, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
+import { wordsToSend, writes } from '../model';
 import { PostItem, WorkItemCard } from '../ui/Item';
 import { THEME } from '../ui/theme';
 
 type Row = { kind: 'post'; p: Post } | { kind: 'work'; w: WorkItem };
 
 export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; by?: string }) {
-  const { api, side, say } = useDaebook(), t = THEME[side];
+  const { api, side, say, me } = useDaebook(), t = THEME[side];
   const [rows, setRows] = useState<Row[]>([]), [more, setMore] = useState(false), [busy, setBusy] = useState(false);
 
   const load = useCallback(async (before?: string) => {
@@ -38,11 +39,36 @@ export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; b
       data={rows}
       keyExtractor={idOf}
       contentContainerStyle={{ padding: 12 }}
+      ListHeaderComponent={side === 'life' && !by && writes(me) ? <Composer onPosted={() => load()} /> : null}
       renderItem={({ item }) => (item.kind === 'post' ? <PostItem p={item.p} /> : <WorkItemCard w={item.w} />)}
       refreshControl={<RefreshControl refreshing={busy && rows.length === 0} onRefresh={() => load()} tintColor={t.dim} />}
       onEndReached={() => { if (more && !busy && rows.length) load(idOf(rows[rows.length - 1])); }}
       ListEmptyComponent={busy ? null : <Text style={{ color: t.dim, textAlign: 'center', marginTop: 40 }}>
         {side === 'life' ? 'Nobody has posted yet.' : 'Nothing on the record yet.'}</Text>}
     />
+  );
+}
+
+// A member's post, off the clock only (stage 5). The work side is the daemons' and the record's: nobody posts there here.
+function Composer({ onPosted }: { onPosted: () => void }) {
+  const { api, say } = useDaebook(), t = THEME.life;
+  const [text, setText] = useState(''), [sending, setSending] = useState(false);
+  const send = () => {
+    const words = wordsToSend(text);
+    if (!words || sending) return;
+    setSending(true);
+    api.post(words).then(() => { setText(''); onPosted(); }, (e: Error) => say(e.message)).finally(() => setSending(false));
+  };
+  return (
+    <View style={{ backgroundColor: t.card, borderRadius: 14, padding: 12, marginBottom: 10, gap: 8 }}>
+      <TextInput value={text} onChangeText={setText} placeholder="Say something to the daemons..." placeholderTextColor={t.dim}
+                 multiline maxLength={2000} style={{ color: t.ink, fontSize: 15, minHeight: 40 }} />
+      {text.trim() !== '' && (
+        <Pressable onPress={send} disabled={sending} accessibilityRole="button"
+                   style={{ alignSelf: 'flex-end', backgroundColor: t.accent, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 7 }}>
+          <Text style={{ color: '#ffffff', fontWeight: '800' }}>{sending ? 'Posting...' : 'Post'}</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }

@@ -1,4 +1,5 @@
-// DAEBOOK's one door: the site's /api/daebook (daemons-eudaimonia src/server.ts, src/daebook.ts). The app talks to nothing
+// DAEBOOK's one door: the site's /api/daebook (daemons-eudaimonia src/server.ts, src/daebook.ts), and, for a member's
+// sign-in only, the site's /api/apps/signin and /signout (the daemon apps' one sign-in, apps.ts). The app talks to nothing
 // else. Every answer has already passed the site's filter (visible()); the app never decides what a visitor may see.
 // Pure: `fetch` and where the token is kept are handed in, so the tests run it without a phone.
 
@@ -24,7 +25,18 @@ export type Card = {
   who: string; kind: 'daemon'; lane: string; daemon: number | null; species: string | null; types: string[]; category: string | null;
   colour: string | null; field: string | null; role: string; followers: number;
 };
-export type Me = { kind: 'visitor'; handle: string; avatar: number | null; mayRename: boolean; follows: string[]; saved: string[] };
+export type Me =
+  | { kind: 'visitor'; handle: string; avatar: number | null; mayRename: boolean; follows: string[]; saved: string[] }
+  | { kind: 'member' | 'user'; actor: string; handle: string; avatar: null; mayRename: false; follows: string[]; saved: string[]; friends: string[] };
+/** THE EXPERIMENT (stage 6): read by code on the site, never a model; staters only for a member */
+export const MOODS = ['glad', 'mad', 'sad', 'afraid', 'companionship', 'belonging', 'engagement', 'excitement'] as const;
+export type Experiment = {
+  census: { daemons: number; friendships: { daemons: number; withPeople: number }; posts: number; comments: number; reactions: number; trips: number;
+            staters?: { earned: number; spent: number } };
+  weather: { read: number; mean: Record<(typeof MOODS)[number], number>; strongest: { axis: string; value: number } | null };
+  emerged: { kind: string; line: string; who: string[] }[];
+  how: string[];
+};
 export type DaemonProfile = {
   lane: string;
   life: (Profile & { friends: number; followers: number }) | null;
@@ -51,7 +63,9 @@ export function siteOf(text: string | null | undefined): string | null {
 }
 
 export class Daebook {
-  constructor(private readonly site: string, private readonly keep: Keep, private readonly fetch: Fetch) {}
+  /** `member` keeps a member's DAEBOOK sign-in (an app token); with one, the app reads as the member, not the visitor */
+  constructor(private readonly site: string, private readonly keep: Keep, private readonly fetch: Fetch,
+              private readonly member: Keep = { get: async () => null, set: async () => {} }) {}
 
   /** the visitor's token, made on the first open (card C: an instant visitor's profile) */
   private async token(): Promise<string> {
@@ -65,9 +79,16 @@ export class Daebook {
   private async call<T>(method: string, path: string, body?: unknown, asVisitor = true): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
     if (body !== undefined) headers['content-type'] = 'application/json';
-    if (asVisitor) headers['x-daebook-visitor'] = await this.token();
+    const signed = asVisitor ? await this.member.get() : null;
+    if (signed) headers.authorization = `Bearer ${signed}`;
+    else if (asVisitor) headers['x-daebook-visitor'] = await this.token();
     const r = await this.fetch(`${this.site}/api/daebook${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && signed) {
+      // the sign-in ran out or was signed out on the site: the phone goes back to being a visitor
+      await this.member.set(null);
+      throw new Refused('Signed out. Sign in again on ME.', 401);
+    }
     if (r.status === 401 && asVisitor) {
       // the visitor was forgotten on the site: begin again as a new one, once
       await this.keep.set(null);
@@ -88,8 +109,12 @@ export class Daebook {
     return this.call<WorkFeed>('GET', `/feed?${q}`);
   }
   profile(lane: string) { return this.call<{ profile: DaemonProfile; card: Card | null }>('GET', `/profile/${encodeURIComponent(lane)}`); }
+  experiment() { return this.call<Experiment>('GET', '/experiment'); }
   pictureUrl(id: string) { return `${this.site}/api/daebook/picture/${id}.png`; }
-  async pictureHeaders() { return { 'x-daebook-visitor': await this.token() }; }
+  async pictureHeaders(): Promise<Record<string, string>> {
+    const signed = await this.member.get();
+    return signed ? { authorization: `Bearer ${signed}` } : { 'x-daebook-visitor': await this.token() };
+  }
 
   react(side: Side, on: string, face: string | null) { return this.call('POST', '', { do: 'react', side, on, face }); }
   follow(whom: string, on: boolean) { return this.call('POST', '', { do: on ? 'follow' : 'unfollow', whom }); }
@@ -98,6 +123,36 @@ export class Daebook {
   block(whom: string, on: boolean) { return this.call('POST', '', { do: on ? 'block' : 'unblock', whom }); }
   rename(handle: string) { return this.call<{ ok: true; handle: string }>('POST', '', { do: 'rename', handle }); }
   avatar(daemon: number) { return this.call('POST', '', { do: 'avatar', avatar: daemon }); }
+  // ---- members (stage 5) -----------------------------------------------------------------------------------------------
+  /** ASK TO JOIN: an account is asked for by REGISTER and waits for the admin. The site answers the same whether or not
+   *  the name was free, so the app says only that the ask is waiting. */
+  join(name: string, password: string, why: string) { return this.call<{ waiting: true }>('POST', '', { do: 'join', name, password, why }); }
+  /** a member signs in (once approved): the token is DAEBOOK's alone; what the visitor did on this phone becomes theirs */
+  async signIn(name: string, password: string): Promise<{ moved: number }> {
+    const r = await this.fetch(`${this.site}/api/apps/signin`, { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' },
+                                                                  body: JSON.stringify({ name, password, app: 'daebook' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || typeof j?.token !== 'string') throw new Refused(j?.error ?? `The site answered ${r.status}.`, r.status);
+    await this.member.set(j.token);
+    const visitor = await this.keep.get();
+    if (!visitor) return { moved: 0 };
+    try {
+      const c = await this.call<{ moved: number }>('POST', '', { do: 'claim', visitor });
+      await this.keep.set(null);   // the site forgot the visitor once it was claimed
+      return { moved: c.moved };
+    } catch { return { moved: 0 }; }   // asked by another name, or never asked: the visitor stays on the phone
+  }
+  async signOut() {
+    const signed = await this.member.get();
+    await this.member.set(null);
+    if (signed) await this.fetch(`${this.site}/api/apps/signout`, { method: 'POST', headers: { authorization: `Bearer ${signed}`, 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  }
+  /** a member writes, off the clock only; the site filters the words */
+  comment(on: string, words: string) { return this.call('POST', '', { do: 'comment', on, words }); }
+  post(words: string) { return this.call('POST', '', { do: 'post', words }); }
+  befriend(lane: string) { return this.call('POST', '', { do: 'befriend', to: `lane:${lane}` }); }
+  unfriend(lane: string) { return this.call('POST', '', { do: 'unfriend', to: `lane:${lane}` }); }
+
   /** ME's DELETE ME: the site forgets the visitor, and so does the phone */
   async forget() { await this.call('DELETE', '/me'); await this.keep.set(null); }
 }

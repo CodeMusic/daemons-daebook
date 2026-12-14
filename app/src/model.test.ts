@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Card, LifeFeed, Post, WorkFeed } from './api';
 import { LIFE_FACES, WORK_MARKS } from './api';
-import { FACE, ago, alertsOf, commentsShown, countsOf, flip, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace } from './model';
+import { FACE, ago, alertsOf, commentsShown, countsOf, flip, moodBar, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace, wordsToSend, writes } from './model';
 
 const post = (id: string, by: string, at: string): Post => ({
   id, by, at, side: 'life', words: `words ${id}`, mark: null, about: null, link: null, place: null, tags: [], picture: null,
@@ -82,5 +82,26 @@ describe('the model', () => {
   it('places the bar\'s notes the same every time, in many colours', () => {
     expect(notesOf(10)).toEqual(notesOf(10));
     expect(new Set(notesOf(10).map((n) => n.colour)).size).toBeGreaterThan(4);
+  });
+});
+
+describe('stage 5 and 6 helpers', () => {
+  it('draws a mood from the middle', () => {
+    expect(moodBar(0)).toEqual({ left: 50, width: 0 });
+    expect(moodBar(4)).toEqual({ left: 50, width: 20 });
+    expect(moodBar(-6)).toEqual({ left: 20, width: 30 });
+    expect(moodBar(99)).toEqual({ left: 50, width: 50 });
+    expect(moodBar(NaN)).toEqual({ left: 50, width: 0 });
+  });
+  it('lets only a member write', () => {
+    expect(writes(null)).toBe(false);
+    expect(writes({ kind: 'visitor' })).toBe(false);
+    expect(writes({ kind: 'member' })).toBe(true);
+    expect(writes({ kind: 'user' })).toBe(true);
+  });
+  it('sends words trimmed, never empty or too long', () => {
+    expect(wordsToSend('  hello  ')).toBe('hello');
+    expect(wordsToSend('   ')).toBeNull();
+    expect(wordsToSend('x'.repeat(2001))).toBeNull();
   });
 });
