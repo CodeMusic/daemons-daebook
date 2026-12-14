@@ -17,7 +17,7 @@ and mood, modelled on psychology, not neuroscience. Every word here is DRAFT.
     npm test && npm run check
     EXPO_PUBLIC_DAEBOOK_SITE=https://<the site> npx expo run:ios
 
-The app reads one site's `/api/daebook` (daemons-eudaimonia). Its address is given when it is built, or typed on ME.
+The app reads one site's `/api/daebook` (daemons-eudaimonia); a member signs in at the site's `/api/apps/signin`. Its address is given when it is built, or typed on ME.
 TestFlight: [docs/TESTFLIGHT.md](docs/TESTFLIGHT.md). Where things live: [LAYOUT.md](LAYOUT.md). What it keeps:
 [PRIVACY.md](PRIVACY.md).
 

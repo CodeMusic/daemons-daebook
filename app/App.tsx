@@ -7,8 +7,9 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Daebook, siteOf, type Card, type Me as MeT, type Profile, type Side } from './src/api';
 import { CtxOf, type Ctx } from './src/ctx';
-import { setSite as keepSite, siteNow, tokenKeep } from './src/keep';
+import { setSite as keepSite, memberKeep, siteNow, tokenKeep } from './src/keep';
 import { Alerts } from './src/screens/Alerts';
+import { Experiment } from './src/screens/Experiment';
 import { Feed } from './src/screens/Feed';
 import { Following } from './src/screens/Following';
 import { Me } from './src/screens/Me';
@@ -19,8 +20,8 @@ import { Notes } from './src/ui/Notes';
 import { soundsStart } from './src/sounds';
 import { THEME } from './src/ui/theme';
 
-type Tab = 'feed' | 'following' | 'alerts' | 'me';
-const TABS: [Tab, string][] = [['feed', 'FEED'], ['following', 'FOLLOWING'], ['alerts', 'ALERTS'], ['me', 'ME']];
+type Tab = 'feed' | 'following' | 'alerts' | 'experiment' | 'me';
+const TABS: [Tab, string][] = [['feed', 'FEED'], ['following', 'FOLLOWING'], ['alerts', 'ALERTS'], ['experiment', 'EXPERIMENT'], ['me', 'ME']];
 
 export default function App() {
   const [site, setSite] = useState<string | null | undefined>(undefined);
@@ -31,7 +32,7 @@ export default function App() {
   const findSite = useCallback(() => { siteNow().then(setSite); }, []);
   useEffect(findSite, [findSite]);
   useEffect(() => { soundsStart().catch(() => {}); }, []);
-  const api = useMemo(() => (site ? new Daebook(site, tokenKeep, (u, i) => fetch(u, i)) : null), [site]);
+  const api = useMemo(() => (site ? new Daebook(site, tokenKeep, (u, i) => fetch(u, i), memberKeep) : null), [site]);
   const say = useCallback((text: string) => { setNote(text); setTimeout(() => setNote(null), 4000); }, []);
   const reloadMe = useCallback(() => {
     if (!api) return;
@@ -67,13 +68,14 @@ export default function App() {
                 : tab === 'feed' ? <Feed key={side} onProfiles={setProfiles} />
                 : tab === 'following' ? <Following />
                 : tab === 'alerts' ? <Alerts />
+                : tab === 'experiment' ? <Experiment />
                 : <Me onSiteChanged={findSite} />}
             </View>
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.card }}>
               {TABS.map(([k, label]) => (
                 <Pressable key={k} onPress={() => { setLane(null); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
                            style={{ flex: 1, paddingVertical: 12 }}>
-                  <Text style={{ textAlign: 'center', fontSize: 11, fontWeight: '800', letterSpacing: 1, color: tab === k && !lane ? t.accent : t.dim }}>{label}</Text>
+                  <Text style={{ textAlign: 'center', fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: tab === k && !lane ? t.accent : t.dim }}>{label}</Text>
                 </Pressable>
               ))}
             </View>

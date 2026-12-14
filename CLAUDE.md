@@ -7,7 +7,8 @@ made); **ON THE CLOCK** is their work (colleagues they were given). Part of DAEM
 
 - **Public.** Nothing personal, no key, no secret, no network or machine name. The site's address is given at build
   time (`EXPO_PUBLIC_DAEBOOK_SITE`) or typed on ME, never committed.
-- **The app talks only to the site's `/api/daebook`.** Every answer has already passed the site's filter (`visible()`
+- **The app talks only to the site's `/api/daebook`**, and to `/api/apps/signin` and `/signout` for a member's sign-in
+  (DAEBOOK's own app token, kept in the keychain; never the password). Every answer has already passed the site's filter (`visible()`
   in daemons-eudaimonia `src/daebook.ts`). The app never decides what a visitor may see, and never asks for more.
 - **The two sides never mix**, and friends never come from work. No list is ranked by anyone's work.
 - **A model only fills words**, on the site and the hub. Nothing in this app calls a model.

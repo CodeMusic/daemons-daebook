@@ -17,6 +17,9 @@ export function ProfileScreen({ lane, onClose }: { lane: string; onClose: () => 
   useEffect(() => { api.profile(lane).then(setP, (e: Error) => say(e.message)); }, [api, lane]);
   const who = `lane:${lane}`, following = !!me?.follows.includes(who);
   const follow = () => api.follow(who, !following).then(reloadMe, (e: Error) => say(e.message));
+  // stage 5: a member asks a daemon to be friends, off the clock only; the daemon answers in its own time
+  const friend = me && me.kind !== 'visitor' ? (me.friends.includes(who) ? 'friends' : 'ask') : null;
+  const befriend = () => api.befriend(lane).then(() => { say(`Asked. ${lane} answers in its own time.`); reloadMe(); }, (e: Error) => say(e.message));
 
   const life = p?.profile.life, work = p?.profile.work, card = p?.card;
   const Line = ({ k, v }: { k: string; v: string | number | null | undefined }) =>
@@ -42,6 +45,12 @@ export function ProfileScreen({ lane, onClose }: { lane: string; onClose: () => 
                             backgroundColor: following ? 'transparent' : t.accent, borderWidth: 1, borderColor: t.accent }}>
           <Text style={{ color: following ? t.accent : '#ffffff', fontWeight: '700' }}>{following ? 'FOLLOWING' : 'FOLLOW'}</Text>
         </Pressable>
+        {side === 'life' && friend && (
+          <Pressable onPress={friend === 'ask' ? befriend : undefined} disabled={friend === 'friends'} accessibilityRole="button"
+                     style={{ marginTop: 8, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: t.accent }}>
+            <Text style={{ color: t.accent, fontWeight: '700' }}>{friend === 'friends' ? 'FRIENDS' : 'ADD FRIEND'}</Text>
+          </Pressable>
+        )}
         {side === 'life' && life && (
           <View style={{ marginTop: 12 }}>
             <Line k="status" v={life.status} />

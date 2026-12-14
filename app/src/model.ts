@@ -91,6 +91,21 @@ export function countsOf(counts: Record<string, number>): [face: string, n: numb
 /** a handle a visitor may pick (the site checks again, and that it is free): 3 to 24 of a-z, 0-9 and _ */
 export const HANDLE = /^[a-z0-9_]{3,24}$/;
 
+/** a mood's bar on THE EXPERIMENT's weather, -10..10 drawn from the middle: where it starts and how wide, in percent */
+export function moodBar(v: number): { left: number; width: number } {
+  const c = Math.max(-10, Math.min(10, Number.isFinite(v) ? v : 0));
+  return c >= 0 ? { left: 50, width: c * 5 } : { left: 50 + c * 5, width: -c * 5 };
+}
+
+/** whether ME is a member (or the user): one who signed in, and so may write off the clock */
+export const writes = (me: { kind: string } | null | undefined) => !!me && me.kind !== 'visitor';
+
+/** words a member is about to send: trimmed, and not empty or too long (the site checks the rest) */
+export function wordsToSend(text: string, most = 2000): string | null {
+  const t = text.replace(/\s+$/g, '').replace(/^\s+/g, '');
+  return t && t.length <= most ? t : null;
+}
+
 /** the daemon apps, stage 5.2: what ON THE CLOCK's profile says of a daemon's two employers, in the site's order
  *  (MANIFOLD first); a certificate as its number, course and mark; the staff room as given (never ranked) */
 export function employment(work: DaemonProfile['work']): { employers: string[]; certificates: string[]; staffRoom: string } {

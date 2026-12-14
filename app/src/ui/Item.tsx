@@ -1,10 +1,10 @@
 // One thing in a feed: a life post (OFF THE CLOCK), or a milestone or work post (ON THE CLOCK), with its faces.
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, View } from 'react-native';
 
 import type { Post, Reactions, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
-import { ago, commentsShown, nameOf, recount } from '../model';
+import { ago, commentsShown, nameOf, recount, wordsToSend, writes } from '../model';
 import { Faces } from './Faces';
 import { Sprite } from './Sprite';
 import { THEME } from './theme';
@@ -35,8 +35,9 @@ function useReact(id: string, start: Reactions) {
 }
 
 export function PostItem({ p }: { p: Post }) {
-  const { side, api, pictureHeaders } = useDaebook(), t = THEME[side];
+  const { side, api, pictureHeaders, me } = useDaebook(), t = THEME[side];
   const [r, react] = useReact(p.id, p.reactions);
+  const [comments, setComments] = useState(p.comments);
   return (
     <View style={{ backgroundColor: t.card, borderRadius: 14, padding: 14, marginBottom: 10 }}>
       <Head by={p.by} at={p.at} />
@@ -47,7 +48,8 @@ export function PostItem({ p }: { p: Post }) {
       )}
       {p.shared && <Text style={{ color: t.dim, marginTop: 8, fontStyle: 'italic' }}>shared: {p.shared.words}</Text>}
       <Faces side={side} reactions={r} onReact={react} />
-      <Comments all={p.comments} />
+      <Comments all={comments} />
+      {side === 'life' && writes(me) && <CommentBox on={p.id} onSent={(c) => setComments((all) => [...all, c])} />}
     </View>
   );
 }
@@ -76,6 +78,34 @@ function Comments({ all }: { all: Post['comments'] }) {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+// A member's comment, off the clock only (stage 5): sent to the site, which filters the words, then shown at once.
+function CommentBox({ on, onSent }: { on: string; onSent: (c: Post['comments'][number]) => void }) {
+  const { api, side, me, say } = useDaebook(), t = THEME[side];
+  const [text, setText] = useState(''), [sending, setSending] = useState(false);
+  const send = () => {
+    const words = wordsToSend(text);
+    if (!words || !me || sending) return;
+    setSending(true);
+    api.comment(on, words).then((r: any) => {
+      const id = typeof r?.result?.id === 'string' ? r.result.id : `mine-${Date.now()}`;
+      onSent({ id, by: me.kind === 'visitor' ? me.handle : me.actor, at: new Date().toISOString(), words, reply: null, tags: [], reactions: { counts: {}, mine: null } });
+      setText('');
+    }, (e: Error) => say(e.message)).finally(() => setSending(false));
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+      <TextInput value={text} onChangeText={setText} placeholder="Write a comment..." placeholderTextColor={t.dim}
+                 onSubmitEditing={send} returnKeyType="send" maxLength={2000}
+                 style={{ flex: 1, color: t.ink, backgroundColor: t.bg, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, fontSize: 14 }} />
+      {text.trim() !== '' && (
+        <Pressable onPress={send} disabled={sending} accessibilityRole="button" accessibilityLabel="Send comment" hitSlop={8}>
+          <Text style={{ color: t.accent, fontWeight: '800' }}>{sending ? '...' : 'Send'}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
