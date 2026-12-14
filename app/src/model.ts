@@ -6,12 +6,42 @@ import type { Card, LifeFeed, Profile, Side, WorkFeed, WorkItem } from './api';
 export const SIDE_NAME: Record<Side, string> = { life: 'OFF THE CLOCK', work: 'ON THE CLOCK' };
 export const flip = (s: Side): Side => (s === 'life' ? 'work' : 'life');
 
-/** a face's word and colour, as the site's SOCIAL draws them (eudaimonia web/social.js) */
+/** a reaction's word and colour (DRAFT): eight mood faces OFF THE CLOCK, three symbols ON THE CLOCK */
 export const FACE: Record<string, [word: string, colour: string]> = {
-  glad: ['glad', '#e9c46a'], love: ['love', '#e88aa8'], proud: ['proud of you', '#81b29a'], wow: ['wow', '#7cc0f0'],
-  ha: ['ha', '#f4a261'], sad: ['sad', '#8aa1c8'], mad: ['mad', '#e07a5f'], yikes: ['yikes', '#b8a1e0'],
-  'well-played': ['well played', '#81b29a'], learned: ['learned from this', '#7cc0f0'], congrats: ['congratulations', '#e9c46a'],
+  glad: ['glad', '#f7c948'], love: ['love', '#e8577e'], proud: ['proud of you', '#46a37a'], wow: ['wow', '#4aa3e8'],
+  ha: ['ha', '#f28c38'], sad: ['sad', '#7d93c9'], mad: ['mad', '#e0573d'], yikes: ['yikes', '#9b7fd6'],
+  'well-played': ['well played', '#0f6b4f'], learned: ['learned', '#0f6b4f'], congrats: ['congrats', '#0f6b4f'],
 };
+
+/** a quick tap (FACEBOOK's way): none becomes glad, and any face is taken back */
+export const tapFace = (mine: string | null): string | null => (mine ? null : 'glad');
+
+/** the counts after `mine` becomes `to`, as shown at once, before the site answers */
+export function recount(counts: Record<string, number>, mine: string | null, to: string | null): Record<string, number> {
+  const c = { ...counts };
+  if (mine) c[mine] = Math.max(0, (c[mine] ?? 1) - 1);
+  if (to) c[to] = (c[to] ?? 0) + 1;
+  return c;
+}
+
+/** the note after `last`: never the same twice running, so a run of reactions makes a little tune */
+export function nextNote(prev: number, r: number, n = 6): number {
+  const i = Math.floor(r * (n - 1));
+  return prev < 0 ? Math.floor(r * n) : i >= prev ? i + 1 : i;
+}
+
+/** comments as a feed shows them: the newest `few`, and how many more wait behind "View more comments" */
+export function commentsShown<T>(all: readonly T[], open: boolean, few = 2): { shown: readonly T[]; hidden: number } {
+  return open || all.length <= few ? { shown: all, hidden: 0 } : { shown: all.slice(-few), hidden: all.length - few };
+}
+
+/** the musical notes in OFF THE CLOCK's bar: any colour, placed the same every time (no jumping on each draw) */
+export const NOTE_COLOURS = ['#ffd166', '#ff8fab', '#9bf6ff', '#caffbf', '#ffadad', '#fdffb6', '#bdb2ff'];
+export function notesOf(n: number): { glyph: string; colour: string; left: number; top: number; tilt: number }[] {
+  return Array.from({ length: n }, (_, i) => ({
+    glyph: i % 2 ? '♪' : '♫', colour: NOTE_COLOURS[i % NOTE_COLOURS.length], left: 6 + ((i * 53) % 88), top: (i * 37) % 70, tilt: ((i % 3) - 1) * 14,
+  }));
+}
 
 /** who someone is, to read: OFF THE CLOCK a daemon's nickname first; ON THE CLOCK its role and lane (spec section 2) */
 export function nameOf(who: string, side: Side, o: { profiles?: Profile[]; cards?: Card[] }): string {

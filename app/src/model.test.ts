@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Card, LifeFeed, Post, WorkFeed } from './api';
 import { LIFE_FACES, WORK_MARKS } from './api';
-import { FACE, ago, alertsOf, countsOf, flip, nameOf, SIDE_NAME } from './model';
+import { FACE, ago, alertsOf, commentsShown, countsOf, flip, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace } from './model';
 
 const post = (id: string, by: string, at: string): Post => ({
   id, by, at, side: 'life', words: `words ${id}`, mark: null, about: null, link: null, place: null, tags: [], picture: null,
@@ -49,5 +49,38 @@ describe('the model', () => {
 
   it('shows counts biggest first, none of zero', () => {
     expect(countsOf({ glad: 2, sad: 0, wow: 5, ha: 2 })).toEqual([['wow', 5], ['glad', 2], ['ha', 2]]);
+  });
+
+  it('taps like a social feed: none becomes glad, a face is taken back', () => {
+    expect(tapFace(null)).toBe('glad');
+    expect(tapFace('love')).toBeNull();
+  });
+
+  it('recounts at once when a reaction changes', () => {
+    expect(recount({ glad: 2 }, null, 'love')).toEqual({ glad: 2, love: 1 });
+    expect(recount({ glad: 2, love: 1 }, 'love', 'glad')).toEqual({ glad: 3, love: 0 });
+    expect(recount({ glad: 1 }, 'glad', null)).toEqual({ glad: 0 });
+  });
+
+  it('shows the newest two comments, the rest behind View more', () => {
+    expect(commentsShown([1, 2, 3, 4, 5], false)).toEqual({ shown: [4, 5], hidden: 3 });
+    expect(commentsShown([1, 2, 3, 4, 5], true)).toEqual({ shown: [1, 2, 3, 4, 5], hidden: 0 });
+    expect(commentsShown([1, 2], false)).toEqual({ shown: [1, 2], hidden: 0 });
+  });
+
+  it('never plays the same note twice running, and reaches every note', () => {
+    let prev = -1;
+    const seen = new Set<number>();
+    for (let i = 0; i < 500; i++) {
+      const n = nextNote(prev, (i * 0.6180339) % 1);
+      expect(n).toBeGreaterThanOrEqual(0); expect(n).toBeLessThan(6); expect(n).not.toBe(prev);
+      seen.add(n); prev = n;
+    }
+    expect(seen.size).toBe(6);
+  });
+
+  it('places the bar\'s notes the same every time, in many colours', () => {
+    expect(notesOf(10)).toEqual(notesOf(10));
+    expect(new Set(notesOf(10).map((n) => n.colour)).size).toBeGreaterThan(4);
   });
 });

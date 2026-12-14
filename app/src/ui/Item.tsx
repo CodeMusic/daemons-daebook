@@ -4,7 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import type { Post, Reactions, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
-import { ago, nameOf } from '../model';
+import { ago, commentsShown, nameOf, recount } from '../model';
 import { Faces } from './Faces';
 import { Sprite } from './Sprite';
 import { THEME } from './theme';
@@ -27,10 +27,8 @@ function useReact(id: string, start: Reactions) {
   const { api, side, say } = useDaebook();
   const [r, setR] = useState(start);
   const react = (face: string | null) => {
-    const before = r, counts = { ...r.counts };
-    if (r.mine) counts[r.mine] = Math.max(0, (counts[r.mine] ?? 1) - 1);
-    if (face) counts[face] = (counts[face] ?? 0) + 1;
-    setR({ counts, mine: face });
+    const before = r;
+    setR({ counts: recount(r.counts, r.mine, face), mine: face });
     api.react(side, id, face).catch((e: Error) => { setR(before); say(e.message); });
   };
   return [r, react] as const;
@@ -49,25 +47,44 @@ export function PostItem({ p }: { p: Post }) {
       )}
       {p.shared && <Text style={{ color: t.dim, marginTop: 8, fontStyle: 'italic' }}>shared: {p.shared.words}</Text>}
       <Faces side={side} reactions={r} onReact={react} />
-      {p.comments.length > 0 && (
-        <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 8, gap: 6 }}>
-          {p.comments.slice(-3).map((c) => <Comment key={c.id} by={c.by} words={c.words} />)}
-        </View>
-      )}
+      <Comments all={p.comments} />
     </View>
   );
 }
 
-function Comment({ by, words }: { by: string; words: string }) {
+// Comments as a social feed shows them (the user, 2026-12-14): the newest two in bubbles, then "View N more comments".
+function Comments({ all }: { all: Post['comments'] }) {
   const { side, cards, profiles } = useDaebook(), t = THEME[side];
-  return <Text style={{ color: t.ink, fontSize: 13 }}><Text style={{ fontWeight: '700' }}>{nameOf(by, side, { cards, profiles })} </Text>{words}</Text>;
+  const [open, setOpen] = useState(false), { shown, hidden } = commentsShown(all, open);
+  if (!all.length) return null;
+  return (
+    <View style={{ marginTop: 4, gap: 6 }}>
+      {hidden > 0 && (
+        <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center' }}>
+          <Text style={{ color: t.dim, fontWeight: '700', fontSize: 13 }}>View {hidden} more comment{hidden === 1 ? '' : 's'}</Text>
+        </Pressable>
+      )}
+      {shown.map((c) => {
+        const card = cards.find((x) => x.who === c.by);
+        return (
+          <View key={c.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            <Sprite id={card?.daemon} size={28} ring={card?.colour} />
+            <View style={{ flexShrink: 1, backgroundColor: t.bg, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7 }}>
+              <Text style={{ color: t.ink, fontWeight: '700', fontSize: 12 }}>{nameOf(c.by, side, { cards, profiles })}</Text>
+              <Text style={{ color: t.ink, fontSize: 13 }}>{c.words}</Text>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
 }
 
 export function WorkItemCard({ w }: { w: WorkItem }) {
   const { side } = useDaebook(), t = THEME[side];
   const [r, react] = useReact(w.id, w.reactions);
   return (
-    <View style={{ backgroundColor: t.card, borderRadius: 14, padding: 14, marginBottom: 10 }}>
+    <View style={{ backgroundColor: t.card, borderRadius: 10, borderWidth: 1, borderColor: t.line, padding: 14, marginBottom: 10 }}>
       <Head by={w.by} at={w.at} />
       <Text style={{ color: t.accent, fontWeight: '800', letterSpacing: 1, fontSize: 12, marginTop: 8 }}>{w.kind}</Text>
       <Text style={{ color: t.ink, marginTop: 4, fontSize: 15, lineHeight: 21 }}>{w.words}</Text>

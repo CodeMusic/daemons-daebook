@@ -15,6 +15,8 @@ import { Me } from './src/screens/Me';
 import { ProfileScreen } from './src/screens/Profile';
 import { ClockSwitch } from './src/ui/ClockSwitch';
 import { Logo } from './src/ui/Logo';
+import { Notes } from './src/ui/Notes';
+import { soundsStart } from './src/sounds';
 import { THEME } from './src/ui/theme';
 
 type Tab = 'feed' | 'following' | 'alerts' | 'me';
@@ -28,6 +30,7 @@ export default function App() {
 
   const findSite = useCallback(() => { siteNow().then(setSite); }, []);
   useEffect(findSite, [findSite]);
+  useEffect(() => { soundsStart().catch(() => {}); }, []);
   const api = useMemo(() => (site ? new Daebook(site, tokenKeep, (u, i) => fetch(u, i)) : null), [site]);
   const say = useCallback((text: string) => { setNote(text); setTimeout(() => setNote(null), 4000); }, []);
   const reloadMe = useCallback(() => {
@@ -51,6 +54,7 @@ export default function App() {
       <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['bottom']}>
         <View style={{ backgroundColor: t.bar, borderBottomWidth: 1, borderBottomColor: side === 'life' ? t.bar : t.line,
                        paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10, gap: 10 }}>
+          {side === 'life' && <Notes />}
           <Logo side={side} />
           <ClockSwitch side={side} onFlip={setSide} />
         </View>
