@@ -1,0 +1,20 @@
+{
+ "CONTENT": "#62625a",
+ "LOGIC": "#314152",
+ "VECTOR": "#6a2020",
+ "CORRUPT": "#293118",
+ "STRATUM": "#524129",
+ "LEGACY": "#41414a",
+ "SWARM": "#414a20",
+ "LATENT": "#312039",
+ "ENTROPY": "#735218",
+ "FLOW": "#20395a",
+ "GROWTH": "#315231",
+ "SIGNAL": "#296262",
+ "CONTEXT": "#5a2952",
+ "FROZEN": "#526a73",
+ "EMERGENT": "#184139",
+ "ORACLE": "#4a4a4a",
+ "HARDENED": "#625a31",
+ "OPAQUE": "#101018"
+}
