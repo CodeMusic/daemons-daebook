@@ -22,7 +22,7 @@ export function Faces({ side, reactions, onReact }: { side: Side; reactions: Rea
             <Pressable key={f} onPress={() => onReact(mine ? null : f)} accessibilityRole="button" accessibilityLabel={FACE[f][0]}
                        style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, borderWidth: 1,
                                 borderColor: FACE[f][1], backgroundColor: mine ? FACE[f][1] : 'transparent' }}>
-              <Text style={{ fontSize: 11, color: mine ? '#10101a' : FACE[f][1] }}>{FACE[f][0]}</Text>
+              <Text style={{ fontSize: 11, color: mine ? '#ffffff' : FACE[f][1] }}>{FACE[f][0]}</Text>
             </Pressable>
           );
         })}

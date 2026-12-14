@@ -14,6 +14,7 @@ import { Following } from './src/screens/Following';
 import { Me } from './src/screens/Me';
 import { ProfileScreen } from './src/screens/Profile';
 import { ClockSwitch } from './src/ui/ClockSwitch';
+import { Logo } from './src/ui/Logo';
 import { THEME } from './src/ui/theme';
 
 type Tab = 'feed' | 'following' | 'alerts' | 'me';
@@ -45,10 +46,12 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="light-content" />
-      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['top', 'bottom']}>
-        <View style={{ paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10, gap: 10 }}>
-          <Text style={{ color: t.ink, fontSize: 24, fontWeight: '900', letterSpacing: 2 }}>DAEBOOK</Text>
+      <StatusBar barStyle={t.status} />
+      <SafeAreaView style={{ flex: 0, backgroundColor: t.bar }} edges={['top']} />
+      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['bottom']}>
+        <View style={{ backgroundColor: t.bar, borderBottomWidth: 1, borderBottomColor: side === 'life' ? t.bar : t.line,
+                       paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10, gap: 10 }}>
+          <Logo side={side} />
           <ClockSwitch side={side} onFlip={setSide} />
         </View>
         {!ctx ? (
@@ -62,7 +65,7 @@ export default function App() {
                 : tab === 'alerts' ? <Alerts />
                 : <Me onSiteChanged={findSite} />}
             </View>
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#ffffff14' }}>
+            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.card }}>
               {TABS.map(([k, label]) => (
                 <Pressable key={k} onPress={() => { setLane(null); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
                            style={{ flex: 1, paddingVertical: 12 }}>

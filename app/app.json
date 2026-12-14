@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "platforms": ["ios"],
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.codemusic.daebook",
@@ -27,7 +27,7 @@
     },
     "plugins": [
       ["expo-secure-store", { "faceIDPermission": false }],
-      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 160, "backgroundColor": "#14121f" }]
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 160, "backgroundColor": "#2f6fe4" }]
     ]
   }
 }
