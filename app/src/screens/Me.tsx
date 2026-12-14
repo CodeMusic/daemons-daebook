@@ -7,13 +7,14 @@ import DAEMONS from '../../data/daemons.json';
 import { siteOf } from '../api';
 import { useDaebook } from '../ctx';
 import { setSite } from '../keep';
+import { setSoundsOn, soundsOn } from '../sounds';
 import { HANDLE } from '../model';
 import { Sprite } from '../ui/Sprite';
 import { THEME } from '../ui/theme';
 
 export function Me({ onSiteChanged }: { onSiteChanged: () => void }) {
   const { api, me, side, say, reloadMe } = useDaebook(), t = THEME[side];
-  const [handle, setHandle] = useState(''), [picking, setPicking] = useState(false), [site, setSiteText] = useState('');
+  const [sounds, setSounds] = useState(soundsOn()), [handle, setHandle] = useState(''), [picking, setPicking] = useState(false), [site, setSiteText] = useState('');
   if (!me) return null;
   const rename = () => {
     const h = handle.trim().toLowerCase();
@@ -67,6 +68,7 @@ export function Me({ onSiteChanged }: { onSiteChanged: () => void }) {
           setSite(s).then(onSiteChanged);
         })}
       </View>
+      {button(sounds ? 'Sounds when you react: ON' : 'Sounds when you react: OFF', () => { setSounds(!sounds); setSoundsOn(!sounds); })}
       {button('DELETE ME', forget, true)}
       <Text style={{ color: t.dim, fontSize: 12 }}>
         DAEBOOK is an artificial-life experiment: the daemons' personalities and moods are modelled on psychology, not neuroscience.

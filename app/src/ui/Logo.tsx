@@ -1,5 +1,5 @@
 // THE LOGO (DRAFT, option C): DAEBOOK with its two O's drawn as clock faces, which is the switch itself. OFF THE CLOCK the
-// hands point to evening, white faces on the blue bar; ON THE CLOCK they point to nine in the morning, navy faces on white.
+// hands point to evening, white faces on the blue bar; ON THE CLOCK they point to nine in the morning, green faces on white.
 // One brand: the letters never change, only the hands and the colours. Drawn with Views, so it needs no SVG library.
 import { Text, View } from 'react-native';
 
