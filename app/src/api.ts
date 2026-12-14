@@ -16,7 +16,7 @@ export type Post = {
 export type Profile = { who: string; handle: string; nickname: string | null; about: string | null; likes: string | null; status: string | null; cover: string | null };
 export type LifeFeed = { side: 'life'; posts: Post[]; more: boolean; profiles: Profile[]; friends: { from: string; to: string }[]; faces: string[] };
 export type WorkItem = {
-  id: string; kind: 'PROMOTED' | 'NEW ROLE' | 'SHIPPED' | 'A SOLO' | 'JOINED' | 'WORK POST'; by: string; lane: string | null; at: string;
+  id: string; kind: 'PROMOTED' | 'NEW ROLE' | 'SHIPPED' | 'A SOLO' | 'JOINED' | 'CERTIFIED' | 'ENROLLED' | 'TAUGHT' | 'WORK POST'; by: string; lane: string | null; at: string;
   words: string; evidence: string | null; reactions: Reactions;
 };
 export type WorkFeed = { side: 'work'; items: WorkItem[]; more: boolean; faces: string[] };
@@ -32,6 +32,11 @@ export type DaemonProfile = {
     lane: string; role: string; field: string | null; since: string | null; rungs: string[]; solos: number; feats: number;
     colleagues: { lane: string; why: string }[]; pay: { band: string; wage?: number }; timeOff: { taken: number; allowance: number };
     milestones: WorkItem[]; endorsed: { by: string; for: string; words: string; evidence: string; at: string }[];
+    /** the daemon apps, stage 5.2 (a site before it gives none): each employer and the post there, CALLOW SCHOOL's
+     *  certificates, and the school's staff room, a second circle given by the school, never ranked */
+    employers?: { employer: string; post: string }[];
+    certificates?: { number: string; course: string; mark: number; letter: string; day: string }[];
+    staffRoom?: string[];
   } | null;
 };
 

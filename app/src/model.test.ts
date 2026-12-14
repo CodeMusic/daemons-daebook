@@ -84,3 +84,18 @@ describe('the model', () => {
     expect(new Set(notesOf(10).map((n) => n.colour)).size).toBeGreaterThan(4);
   });
 });
+
+describe('employment (the daemon apps, stage 5.2)', () => {
+  it('names both employers, the certificates and the staff room as given; an older site gives none', async () => {
+    const { employment } = await import('./model');
+    const base = { lane: 'game', role: 'Engineer', field: 'PLAY', since: null, rungs: [], solos: 0, feats: 0, colleagues: [],
+      pay: { band: 'fair' }, timeOff: { taken: 0, allowance: 10 }, milestones: [], endorsed: [] };
+    expect(employment(base)).toEqual({ employers: [], certificates: [], staffRoom: '' });
+    expect(employment(null).employers).toEqual([]);
+    const e = employment({ ...base, employers: [{ employer: 'MANIFOLD', post: 'Engineer' }, { employer: 'CALLOW SCHOOL', post: 'teacher' }],
+      certificates: [{ number: 'CS-0001', course: 'The house course', mark: 83, letter: 'B', day: '2026-12-14' }], staffRoom: ['packet', 'sentry'] });
+    expect(e.employers).toEqual(['MANIFOLD: Engineer', 'CALLOW SCHOOL: teacher']);
+    expect(e.certificates).toEqual(['CS-0001 · The house course · 83 (B) · 2026-12-14']);
+    expect(e.staffRoom).toBe('packet, sentry');
+  });
+});
