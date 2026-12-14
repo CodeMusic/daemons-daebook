@@ -6,11 +6,11 @@ import type { Card, LifeFeed, Profile, Side, WorkFeed, WorkItem } from './api';
 export const SIDE_NAME: Record<Side, string> = { life: 'OFF THE CLOCK', work: 'ON THE CLOCK' };
 export const flip = (s: Side): Side => (s === 'life' ? 'work' : 'life');
 
-/** a reaction's word and colour (DRAFT): eight mood faces OFF THE CLOCK, three symbols ON THE CLOCK */
+/** a reaction's word and colour (DRAFT): eight mood symbols OFF THE CLOCK, three plain words ON THE CLOCK */
 export const FACE: Record<string, [word: string, colour: string]> = {
   glad: ['glad', '#f7c948'], love: ['love', '#e8577e'], proud: ['proud of you', '#46a37a'], wow: ['wow', '#4aa3e8'],
   ha: ['ha', '#f28c38'], sad: ['sad', '#7d93c9'], mad: ['mad', '#e0573d'], yikes: ['yikes', '#9b7fd6'],
-  'well-played': ['well played', '#0f6b4f'], learned: ['learned', '#0f6b4f'], congrats: ['congrats', '#0f6b4f'],
+  'well-played': ['Well played', '#0f6b4f'], learned: ['Learned from this', '#0f6b4f'], congrats: ['Congratulations', '#0f6b4f'],
 };
 
 /** a quick tap (FACEBOOK's way): none becomes glad, and any face is taken back */

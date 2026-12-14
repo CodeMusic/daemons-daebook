@@ -1,47 +1,21 @@
-// OFF THE CLOCK's eight mood faces (DRAFT), drawn with Views so no picture or SVG library is needed: a round face in
-// its colour, its eyes and its mouth. Each matches a mood the ONE MIND knows, so a reaction is felt as that mood.
+// OFF THE CLOCK's eight reactions (DRAFT; the user, 2026-12-14: the social side "more symbolic, and emotional"): each a
+// mood the ONE MIND knows, shown as a symbol in its colour -- glad a sun, love a heart, proud a star, wow a sparkle, ha a
+// note, sad an umbrella, mad a flare, yikes a lightning bolt. Glyphs in text presentation (U+FE0E), never emoji.
 import { Text, View } from 'react-native';
 
 import { FACE } from '../model';
 
-const INK = '#2b2b2b';
-
-function Eyes({ s, kind }: { s: number; kind: string }) {
-  const e = s * 0.12, y = s * 0.3, l = s * 0.27, r = s * 0.61;
-  if (kind === 'love') return (<>
-    <Text style={{ position: 'absolute', left: s * 0.18, top: s * 0.14, fontSize: s * 0.3, color: '#fff' }}>♥</Text>
-    <Text style={{ position: 'absolute', left: s * 0.54, top: s * 0.14, fontSize: s * 0.3, color: '#fff' }}>♥</Text>
-  </>);
-  if (kind === 'proud') return (<>
-    {[l, r].map((x) => <View key={x} style={{ position: 'absolute', left: x, top: y + e / 2, width: e * 1.2, height: e / 2, borderTopLeftRadius: e, borderTopRightRadius: e, borderWidth: s * 0.05, borderBottomWidth: 0, borderColor: INK }} />)}
-  </>);
-  return (<>
-    {kind === 'mad' && [0, 1].map((i) => (
-      <View key={i} style={{ position: 'absolute', left: i ? r - e * 0.3 : l - e * 0.2, top: y - e * 0.9, width: e * 1.6, height: s * 0.05, backgroundColor: INK,
-                             transform: [{ rotate: i ? '-25deg' : '25deg' }] }} />
-    ))}
-    <View style={{ position: 'absolute', left: l, top: y, width: e, height: e, borderRadius: e, backgroundColor: INK }} />
-    <View style={{ position: 'absolute', left: r, top: y, width: e, height: e, borderRadius: e, backgroundColor: INK }} />
-  </>);
-}
-
-function Mouth({ s, kind }: { s: number; kind: string }) {
-  const w = s * 0.46, left = (s - w) / 2, line = s * 0.06;
-  switch (kind) {
-    case 'wow': return <View style={{ position: 'absolute', left: s * 0.41, top: s * 0.56, width: s * 0.18, height: s * 0.22, borderRadius: s, backgroundColor: INK }} />;
-    case 'ha': return <View style={{ position: 'absolute', left, top: s * 0.52, width: w, height: w / 2, borderBottomLeftRadius: w, borderBottomRightRadius: w, backgroundColor: INK }} />;
-    case 'yikes': return <View style={{ position: 'absolute', left: s * 0.32, top: s * 0.66, width: s * 0.36, height: line, borderRadius: line, backgroundColor: INK }} />;
-    case 'sad': case 'mad': return <View style={{ position: 'absolute', left, top: s * 0.64, width: w, height: w / 2, borderTopLeftRadius: w, borderTopRightRadius: w, borderWidth: line, borderBottomWidth: 0, borderColor: INK }} />;
-    default: return <View style={{ position: 'absolute', left, top: s * 0.42, width: w, height: w / 2, borderBottomLeftRadius: w, borderBottomRightRadius: w, borderWidth: line, borderTopWidth: 0, borderColor: INK }} />;
-  }
-}
+export const SYMBOL: Record<string, string> = {
+  glad: '☀︎', love: '♥︎', proud: '★', wow: '✦', ha: '♪', sad: '☂︎', mad: '✸', yikes: '⚡︎',
+};
 
 export function FaceIcon({ kind, size = 36 }: { kind: string; size?: number }) {
   return (
-    <View accessibilityLabel={FACE[kind]?.[0] ?? kind} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: FACE[kind]?.[1] ?? '#ccc' }}>
-      <Eyes s={size} kind={kind} />
-      <Mouth s={size} kind={kind} />
-      {kind === 'sad' && <View style={{ position: 'absolute', left: size * 0.66, top: size * 0.44, width: size * 0.1, height: size * 0.16, borderRadius: size, backgroundColor: '#bfe3ff' }} />}
+    <View accessibilityLabel={FACE[kind]?.[0] ?? kind}
+          style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: FACE[kind]?.[1] ?? '#ccc', alignItems: 'center', justifyContent: 'center' }}>
+      <Text allowFontScaling={false} style={{ color: '#ffffff', fontSize: size * 0.56, lineHeight: size * 0.7, fontWeight: '900', textAlign: 'center' }}>
+        {SYMBOL[kind] ?? '•'}
+      </Text>
     </View>
   );
 }

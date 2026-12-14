@@ -1,7 +1,8 @@
 // Reacting, two ways (DRAFT; the user, 2026-12-14).
-// OFF THE CLOCK, the way a social feed does it: a quick tap on LIKE gives glad (tap again to take it back); holding it
-// opens a tray of the eight mood faces, which spring up one after another and bob; the face you pick bursts in, and a
-// note plays. ON THE CLOCK, three symbolic reactions in a row (WELL PLAYED, LEARNED, CONGRATS) and a soft chime.
+// OFF THE CLOCK, symbolic and emotional, the way a social feed does it: a quick tap on LIKE gives glad (tap again to
+// take it back); holding it opens a tray of the eight mood symbols, which spring up one after another and bob; the one
+// you pick bursts in, and a note plays. ON THE CLOCK, concrete, structural and direct: three plain labelled buttons in
+// a row, each with its count, and a soft chime.
 // One reaction each; the site keeps it, and the counts change at once, before it answers.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
@@ -12,7 +13,6 @@ import { FACE, countsOf, tapFace } from '../model';
 import { reactSound } from '../sounds';
 import { FaceIcon } from './FaceIcon';
 import { THEME } from './theme';
-import { WorkSymbol } from './WorkSymbol';
 
 export function Faces({ side, reactions, onReact }: { side: Side; reactions: Reactions; onReact: (face: string | null) => void }) {
   const react = (f: string | null) => { if (f) reactSound(side); onReact(f); };
@@ -92,10 +92,10 @@ function WorkReactions({ reactions, onReact }: { reactions: Reactions; onReact: 
         return (
           <Pressable key={m} onPress={() => onReact(mine ? null : m)} accessibilityRole="button" accessibilityState={{ selected: mine }}
                      accessibilityLabel={`${FACE[m][0]}${n ? `, ${n}` : ''}`}
-                     style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 10, borderWidth: 1,
+                     style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 4, borderWidth: 1,
                               borderColor: mine ? t.accent : t.line, backgroundColor: mine ? t.accent : t.card }}>
-            <WorkSymbol kind={m} colour={mine ? '#ffffff' : t.accent} size={18} />
-            <Text style={{ fontSize: 11, fontWeight: '700', color: mine ? '#ffffff' : t.ink }}>{FACE[m][0].toUpperCase()}{n ? ` ${n}` : ''}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: mine ? '#ffffff' : t.accent }}>{mine ? '✓ ' : ''}{FACE[m][0]}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: mine ? '#ffffffcc' : t.dim }}>{n}</Text>
           </Pressable>
         );
       })}
