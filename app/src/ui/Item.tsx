@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { Image, Pressable, Text, TextInput, View } from 'react-native';
 
-import type { Post, Reactions, WorkItem } from '../api';
+import type { Moment, Post, Reactions, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
-import { ago, commentsShown, nameOf, recount, wordsToSend, writes } from '../model';
+import { ago, commentsShown, momentWords, nameOf, recount, wordsToSend, writes } from '../model';
 import { Faces } from './Faces';
 import { Sprite } from './Sprite';
 import { THEME } from './theme';
@@ -32,6 +32,26 @@ function useReact(id: string, start: Reactions) {
     api.react(side, id, face).catch((e: Error) => { setR(before); say(e.message); });
   };
   return [r, react] as const;
+}
+
+// Two daemons befriending each other, between the posts: both faces, and what happened (DRAFT)
+export function MomentCard({ m }: { m: Moment }) {
+  const { side, cards, profiles, openProfile } = useDaebook(), t = THEME[side];
+  const card = (who: string) => cards.find((c) => c.who === who);
+  const words = momentWords(m, (who) => nameOf(who, side, { cards, profiles }));
+  return (
+    <View style={{ backgroundColor: t.card, borderRadius: 14, padding: 12, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      {[m.from, m.to].map((who) => (
+        <Pressable key={who} disabled={!card(who)} onPress={() => { const c = card(who); if (c) openProfile(c.lane); }}>
+          <Sprite id={card(who)?.daemon} size={32} ring={card(who)?.colour} />
+        </Pressable>
+      ))}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: t.ink, fontWeight: '600' }}>{words}</Text>
+        <Text style={{ color: t.dim, fontSize: 12 }}>{ago(m.at, Date.now())}</Text>
+      </View>
+    </View>
+  );
 }
 
 export function PostItem({ p }: { p: Post }) {

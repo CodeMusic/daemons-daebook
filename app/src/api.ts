@@ -15,7 +15,9 @@ export type Post = {
   shared: { id: string; by: string; words: string } | null; comments: Comment[];
 };
 export type Profile = { who: string; handle: string; nickname: string | null; about: string | null; likes: string | null; status: string | null; cover: string | null };
-export type LifeFeed = { side: 'life'; posts: Post[]; more: boolean; profiles: Profile[]; friends: { from: string; to: string }[]; faces: string[] };
+/** two daemons befriending each other (a site before it gives none): asked, or friends now. A decline is never sent. */
+export type Moment = { id: string; from: string; to: string; at: string; state: 'asked' | 'friends' };
+export type LifeFeed = { side: 'life'; posts: Post[]; more: boolean; profiles: Profile[]; friends: { from: string; to: string }[]; moments?: Moment[]; faces: string[] };
 export type WorkItem = {
   id: string; kind: 'PROMOTED' | 'NEW ROLE' | 'SHIPPED' | 'A SOLO' | 'JOINED' | 'CERTIFIED' | 'ENROLLED' | 'TAUGHT' | 'WORK POST'; by: string; lane: string | null; at: string;
   words: string; evidence: string | null; reactions: Reactions;

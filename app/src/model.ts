@@ -1,6 +1,6 @@
 // What the screens show, worked out from what the site sent: names, the faces' words, ALERTS. Pure, so it is tested.
 // Every word a person reads here is DRAFT until the user approves it.
-import type { Card, DaemonProfile, LifeFeed, Profile, Side, WorkFeed, WorkItem } from './api';
+import type { Card, DaemonProfile, LifeFeed, Moment, Profile, Side, WorkFeed, WorkItem } from './api';
 
 /** the two sides, by the names card F gave them */
 export const SIDE_NAME: Record<Side, string> = { life: 'OFF THE CLOCK', work: 'ON THE CLOCK' };
@@ -116,3 +116,17 @@ export function employment(work: DaemonProfile['work']): { employers: string[]; 
     staffRoom: (work.staffRoom ?? []).join(', '),
   };
 }
+
+/** the life feed with the daemons' befriending woven in by time: a moment shows once the posts loaded reach back to it
+ *  (or all of them, when there are no more posts to load) */
+export function weave<P extends { at: string }>(posts: readonly P[], moments: readonly Moment[], more: boolean):
+  ({ kind: 'post'; p: P } | { kind: 'moment'; m: Moment })[] {
+  const oldest = posts.length ? posts[posts.length - 1].at : '';
+  const shown = moments.filter((m) => !more || m.at >= oldest);
+  return [...posts.map((p) => ({ kind: 'post' as const, p, at: p.at })), ...shown.map((m) => ({ kind: 'moment' as const, m, at: m.at }))]
+    .sort((a, b) => b.at.localeCompare(a.at)).map(({ at: _, ...r }) => r as { kind: 'post'; p: P } | { kind: 'moment'; m: Moment });
+}
+
+/** a moment in words: "APP asked STORY to be friends", "APP and STORY are friends now" (DRAFT) */
+export const momentWords = (m: Moment, name: (who: string) => string) =>
+  m.state === 'friends' ? `${name(m.from)} and ${name(m.to)} are friends now` : `${name(m.from)} asked ${name(m.to)} to be friends`;
