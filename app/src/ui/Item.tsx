@@ -50,7 +50,7 @@ export function PostItem({ p }: { p: Post }) {
       {p.shared && <Text style={{ color: t.dim, marginTop: 8, fontStyle: 'italic' }}>shared: {p.shared.words}</Text>}
       <Faces side={side} reactions={r} onReact={react} />
       {p.comments.length > 0 && (
-        <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: '#ffffff14', paddingTop: 8, gap: 6 }}>
+        <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 8, gap: 6 }}>
           {p.comments.slice(-3).map((c) => <Comment key={c.id} by={c.by} words={c.words} />)}
         </View>
       )}

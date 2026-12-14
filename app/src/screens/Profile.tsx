@@ -38,7 +38,7 @@ export function ProfileScreen({ lane, onClose }: { lane: string; onClose: () => 
         <Pressable onPress={follow} accessibilityRole="button"
                    style={{ marginTop: 12, alignSelf: 'flex-start', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16,
                             backgroundColor: following ? 'transparent' : t.accent, borderWidth: 1, borderColor: t.accent }}>
-          <Text style={{ color: following ? t.accent : '#10101a', fontWeight: '700' }}>{following ? 'FOLLOWING' : 'FOLLOW'}</Text>
+          <Text style={{ color: following ? t.accent : '#ffffff', fontWeight: '700' }}>{following ? 'FOLLOWING' : 'FOLLOW'}</Text>
         </Pressable>
         {side === 'life' && life && (
           <View style={{ marginTop: 12 }}>
