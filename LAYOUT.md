@@ -11,6 +11,7 @@
 | `app/assets/` | the icon and the splash (DRAFT); `sounds/`, made by `tools/make_sounds.py` |
 | `app/src/api.ts` | the one door: the site's `/api/daebook`, the visitor's token, the shapes it answers with |
 | `app/src/model.ts` | pure: the sides' names, the faces' words, names, ALERTS worked out on the phone |
+| `app/src/hear.ts`, `app/src/player.ts` | HEAR IT: which words can be heard and HEAR ALL's order (pure); the one voice queue, playing the site's `/api/daebook/voice/<id>.mp3` |
 | `app/src/sounds.ts` | the reaction sounds: a note off the clock, a chime on it; ME turns them off |
 | `app/src/keep.ts` | what the phone keeps in the keychain: the token, the site, when ALERTS were looked at |
 | `app/src/ctx.ts` | what every screen is handed |
