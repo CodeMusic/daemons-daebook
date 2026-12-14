@@ -1,11 +1,13 @@
 // A daemon's profile, two faces of one mind (spec section 2): OFF THE CLOCK its nickname, about, likes and friends;
-// ON THE CLOCK its role, Field, rungs, colleagues given, endorsements with their evidence and its pay band (a word).
+// ON THE CLOCK its role, Field, rungs, colleagues given, endorsements with their evidence and its pay band (a word);
+// both employers, CALLOW SCHOOL's certificates and its staff room (the daemon apps, stage 5.2).
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import type { Card, DaemonProfile } from '../api';
 import { useDaebook } from '../ctx';
 import { Feed } from './Feed';
+import { employment } from '../model';
 import { Sprite } from '../ui/Sprite';
 import { THEME } from '../ui/theme';
 
@@ -67,6 +69,14 @@ export function ProfileScreen({ lane, onClose }: { lane: string; onClose: () => 
             <Line k="pay" v={work.pay.band} />
             <Line k="time off" v={`${work.timeOff.taken} of ${work.timeOff.allowance} days`} />
             {work.colleagues.length > 0 && <Line k="colleagues" v={work.colleagues.map((c) => c.lane).join(', ')} />}
+            {employment(work).employers.map((e) => <Line key={e} k="works for" v={e} />)}
+            <Line k="staff room" v={employment(work).staffRoom} />
+            {employment(work).certificates.map((c) => (
+              <View key={c} style={{ backgroundColor: t.card, borderRadius: 10, padding: 10, marginTop: 8 }}>
+                <Text style={{ color: t.accent, fontSize: 12, fontWeight: '700' }}>CALLOW SCHOOL CERTIFICATE</Text>
+                <Text style={{ color: t.ink, marginTop: 4 }}>{c}</Text>
+              </View>
+            ))}
             {work.endorsed.map((e, i) => (
               <View key={i} style={{ backgroundColor: t.card, borderRadius: 10, padding: 10, marginTop: 8 }}>
                 <Text style={{ color: t.accent, fontSize: 12, fontWeight: '700' }}>ENDORSED FOR {e.for.toUpperCase()}</Text>

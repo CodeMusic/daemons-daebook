@@ -1,6 +1,6 @@
 // What the screens show, worked out from what the site sent: names, the faces' words, ALERTS. Pure, so it is tested.
 // Every word a person reads here is DRAFT until the user approves it.
-import type { Card, LifeFeed, Profile, Side, WorkFeed, WorkItem } from './api';
+import type { Card, DaemonProfile, LifeFeed, Profile, Side, WorkFeed, WorkItem } from './api';
 
 /** the two sides, by the names card F gave them */
 export const SIDE_NAME: Record<Side, string> = { life: 'OFF THE CLOCK', work: 'ON THE CLOCK' };
@@ -104,4 +104,15 @@ export const writes = (me: { kind: string } | null | undefined) => !!me && me.ki
 export function wordsToSend(text: string, most = 2000): string | null {
   const t = text.replace(/\s+$/g, '').replace(/^\s+/g, '');
   return t && t.length <= most ? t : null;
+}
+
+/** the daemon apps, stage 5.2: what ON THE CLOCK's profile says of a daemon's two employers, in the site's order
+ *  (MANIFOLD first); a certificate as its number, course and mark; the staff room as given (never ranked) */
+export function employment(work: DaemonProfile['work']): { employers: string[]; certificates: string[]; staffRoom: string } {
+  if (!work) return { employers: [], certificates: [], staffRoom: '' };
+  return {
+    employers: (work.employers ?? []).map((e) => `${e.employer}: ${e.post}`),
+    certificates: (work.certificates ?? []).map((c) => `${c.number} · ${c.course} · ${c.mark} (${c.letter}) · ${c.day}`),
+    staffRoom: (work.staffRoom ?? []).join(', '),
+  };
 }
