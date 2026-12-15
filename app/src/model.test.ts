@@ -130,3 +130,12 @@ describe('employment (the daemon apps, stage 5.2)', () => {
     expect(momentWords({ ...m('f', ''), state: 'asked' }, name)).toBe('APP asked STORY to be friends');
   });
 });
+
+describe('THE WORLD', () => {
+  it('names the towns once, and who is away where', async () => {
+    const { townsOf, awayLine } = await import('./model');
+    expect(townsOf({ sections: { A: { name: 'SLATE CITY', town: true }, B: { name: 'ROUTE 1', town: false }, C: { name: 'SLATE CITY', town: true } } })).toEqual(['SLATE CITY']);
+    expect(awayLine({ lane: 'game', place: 'SLATE CITY', section: 'A', to: '2026-12-16' })).toBe('game at SLATE CITY, until 2026-12-16');
+    expect(awayLine({ lane: 'art', place: 'Lake Vire', section: null })).toBe('art at Lake Vire (off the map)');
+  });
+});

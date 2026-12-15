@@ -130,3 +130,13 @@ export function weave<P extends { at: string }>(posts: readonly P[], moments: re
 /** a moment in words: "APP asked STORY to be friends", "APP and STORY are friends now" (DRAFT) */
 export const momentWords = (m: Moment, name: (who: string) => string) =>
   m.state === 'friends' ? `${name(m.from)} and ${name(m.to)} are friends now` : `${name(m.from)} asked ${name(m.to)} to be friends`;
+
+/** THE WORLD's towns, by name, once each, in a steady order */
+export function townsOf(w: { sections: Record<string, { name: string; town: boolean }> }): string[] {
+  return [...new Set(Object.values(w.sections).filter((s) => s.town).map((s) => s.name))].sort();
+}
+
+/** who is away where, as a line a person reads: "game at SLATE CITY (to 2026-12-16)"; places off the map say so */
+export function awayLine(h: { lane: string; place: string; section: string | null; to?: string }): string {
+  return `${h.lane} at ${h.place}${h.section ? '' : ' (off the map)'}${h.to ? `, until ${h.to}` : ''}`;
+}

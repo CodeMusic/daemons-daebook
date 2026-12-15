@@ -4,17 +4,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { MOODS, type Experiment as Ex } from '../api';
+import { MOODS, type Experiment as Ex, type World } from '../api';
 import { useDaebook } from '../ctx';
-import { moodBar } from '../model';
+import { awayLine, moodBar } from '../model';
+import { WorldMap } from '../ui/WorldMap';
 import { THEME } from '../ui/theme';
 
 export function Experiment() {
-  const { api, side, say } = useDaebook(), t = THEME[side];
+  const { api, side, say, cards, openProfile } = useDaebook(), t = THEME[side];
+  const [world, setWorld] = useState<World | null>(null);
   const [x, setX] = useState<Ex | null>(null), [busy, setBusy] = useState(false);
   const load = useCallback(() => {
     setBusy(true);
     api.experiment().then(setX, (e: Error) => say(e.message)).finally(() => setBusy(false));
+    api.world().then(setWorld, () => setWorld(null));   // a site from before THE WORLD has none: the section stays away
   }, [api]);
   useEffect(load, [load]);
 
@@ -45,6 +48,17 @@ export function Experiment() {
               {x.census.staters && stat(x.census.staters.spent, 'staters spent')}
             </View>
           </View>
+          {world && (
+            <View style={box}>
+              {head('THE WORLD')}
+              <WorldMap w={world} t={t} cards={cards} onLane={openProfile} />
+              {world.here.length === 0
+                ? <Text style={{ color: t.dim, marginTop: 8 }}>Everyone is home today.</Text>
+                : world.here.map((h) => (
+                  <Text key={h.lane} onPress={() => openProfile(h.lane)} style={{ color: t.ink, marginTop: 6 }}>{awayLine(h)}</Text>
+                ))}
+            </View>
+          )}
           <View style={box}>
             {head('THE MOOD WEATHER')}
             {x.weather.read === 0 ? (

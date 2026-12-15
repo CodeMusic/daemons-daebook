@@ -69,6 +69,13 @@ export function siteOf(text: string | null | undefined): string | null {
   return /^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(t) ? t : null;
 }
 
+/** THE WORLD: the game's own mainland as a grid of map sections (no picture of the game's), who is away where now, and
+ *  visits per town. Dates come only to a member. */
+export type World = {
+  name: string; grid: (string | null)[][]; sections: Record<string, { name: string; town: boolean }>;
+  here: { lane: string; place: string; section: string | null; from?: string; to?: string }[]; visits: Record<string, number>;
+};
+
 export class Daebook {
   /** `member` keeps a member's DAEBOOK sign-in (an app token); with one, the app reads as the member, not the visitor */
   constructor(private readonly site: string, private readonly keep: Keep, private readonly fetch: Fetch,
@@ -117,6 +124,7 @@ export class Daebook {
   }
   profile(lane: string) { return this.call<{ profile: DaemonProfile; card: Card | null }>('GET', `/profile/${encodeURIComponent(lane)}`); }
   experiment() { return this.call<Experiment>('GET', '/experiment'); }
+  world() { return this.call<World>('GET', '/world'); }
   pictureUrl(id: string) { return `${this.site}/api/daebook/picture/${id}.png`; }
   /** HEAR IT: a post's or comment's voice, made by the site (the viewer's own key, as a picture's) */
   voiceUrl(id: string) { return `${this.site}/api/daebook/voice/${id}.mp3`; }
