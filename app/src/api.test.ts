@@ -142,6 +142,10 @@ describe('a member (stage 5)', () => {
     await expect(s.d.deleteAccount('right')).rejects.toThrow(/Sign in first/);
   });
 
+  it('points PRIVACY at the site\'s own page', () => {
+    expect(memberSite().d.privacyUrl()).toBe('https://example.org/privacy');
+  });
+
   it('reads THE EXPERIMENT from the door', async () => {
     const s = memberSite();
     expect((await s.d.experiment()).how[0]).toMatch(/not neuroscience/);

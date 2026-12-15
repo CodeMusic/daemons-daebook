@@ -162,6 +162,8 @@ export class Daebook {
   befriend(lane: string) { return this.call('POST', '', { do: 'befriend', to: `lane:${lane}` }); }
   unfriend(lane: string) { return this.call('POST', '', { do: 'unfriend', to: `lane:${lane}` }); }
 
+  /** PRIVACY (the daemon apps 8.2; App Review 5.1.1(i)): the site's own page, what it keeps and who to write to */
+  privacyUrl() { return `${this.site}/privacy`; }
   /** ME's DELETE MY ACCOUNT for a member (the user, 2026-12-15; App Review 5.1.1(v)): with the password again, the site
    *  deletes the account and takes down everything of theirs; the phone forgets the sign-in. Never the lead's. */
   async deleteAccount(password: string) {
