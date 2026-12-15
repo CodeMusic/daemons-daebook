@@ -149,3 +149,6 @@ export function mapCells(m: Pick<MapView, 'sections' | 'pins'>, grid: (string | 
     return { id, kind: s.kind, pins: n, label, above };
   }));
 }
+
+/** OFF THE CLOCK's tab symbols (decoration; each tab is read by its word) */
+export const TAB_SYMBOL: Record<string, string> = { feed: '♪', map: '⌖', following: '★', alerts: '✦', experiment: '❂', me: '☺' };
