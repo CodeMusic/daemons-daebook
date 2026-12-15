@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Card, LifeFeed, Post, WorkFeed } from './api';
 import { LIFE_FACES, WORK_MARKS } from './api';
-import { FACE, ago, alertsOf, commentsShown, countsOf, flip, momentWords, moodBar, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace, weave, wordsToSend, writes } from './model';
+import { FACE, ago, alertsOf, commentsShown, countsOf, flip, mapCells, momentWords, moodBar, nameOf, nextNote, notesOf, recount, SIDE_NAME, tapFace, weave, wordsToSend, writes } from './model';
 
 const post = (id: string, by: string, at: string): Post => ({
   id, by, at, side: 'life', words: `words ${id}`, mark: null, about: null, link: null, place: null, tags: [], picture: null,
@@ -128,5 +128,22 @@ describe('employment (the daemon apps, stage 5.2)', () => {
     const name = (w: string) => w.slice(5).toUpperCase();
     expect(momentWords(m('f', ''), name)).toBe('APP and STORY are friends now');
     expect(momentWords({ ...m('f', ''), state: 'asked' }, name)).toBe('APP asked STORY to be friends');
+  });
+});
+
+describe('THE MAP', () => {
+  it('draws the grid: water where no section is, a town named once, a pin once on its first cell', () => {
+    const m = { sections: { A: { id: 'A', name: 'DOLDRUM CITY', kind: 'town' as const }, R: { id: 'R', name: 'ROUTE 1', kind: 'route' as const } },
+                pins: [{ section: 'A', count: 3, posts: [] }] };
+    const c = mapCells(m, [[null, 'A', 'A'], ['R', 'A', 'ZZ']]);
+    expect(c.map((r) => r.map((x) => x.kind))).toEqual([['water', 'town', 'town'], ['route', 'town', 'water']]);
+    expect(c.flat().filter((x) => x.label).map((x) => x.label)).toEqual(['DOLDRUM CITY']);
+    expect(c.flat().map((x) => x.pins)).toEqual([0, 3, 0, 0, 0, 0]);
+  });
+  it('writes a second close name on a row above, so two towns never overlap', () => {
+    const m = { sections: { A: { id: 'A', name: 'VERDIGRIS CITY', kind: 'town' as const }, B: { id: 'B', name: 'BRAZEN CITY', kind: 'town' as const },
+                            C: { id: 'C', name: 'HALFTONE TOWN', kind: 'town' as const } }, pins: [] };
+    const c = mapCells(m, [['A', null, 'B', null, null, null, null, 'C']]);
+    expect(c[0].filter((x) => x.label).map((x) => [x.label, x.above])).toEqual([['VERDIGRIS CITY', false], ['BRAZEN CITY', true], ['HALFTONE TOWN', false]]);
   });
 });
