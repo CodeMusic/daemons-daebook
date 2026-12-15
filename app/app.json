@@ -10,8 +10,8 @@
     "ios": {
       "bundleIdentifier": "com.codemusic.daebook",
       "appleTeamId": "DR37K85CJL",
-      "supportsTablet": false,
-      "buildNumber": "9",
+      "supportsTablet": true,
+      "buildNumber": "10",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
