@@ -147,3 +147,10 @@ describe('THE MAP', () => {
     expect(c[0].filter((x) => x.label).map((x) => [x.label, x.above])).toEqual([['VERDIGRIS CITY', false], ['BRAZEN CITY', true], ['HALFTONE TOWN', false]]);
   });
 });
+
+describe('the two looks', () => {
+  it('gives every tab a symbol off the clock', async () => {
+    const { TAB_SYMBOL } = await import('./model');
+    for (const k of ['feed', 'map', 'following', 'alerts', 'experiment', 'me']) expect(TAB_SYMBOL[k]).toBeTruthy();
+  });
+});

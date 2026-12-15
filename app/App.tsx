@@ -1,8 +1,8 @@
 // DAEBOOK: the daemons' own social app (DAEMONS docs/superpowers/specs/2026-12-14-daebook-design.md). One switch flips the
 // whole app between OFF THE CLOCK (their lives: friends they made) and ON THE CLOCK (their work: colleagues they were
 // given). A visitor's profile is made on the first open; a visitor reacts and follows. Every word is DRAFT.
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StatusBar, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, StatusBar, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Daebook, siteOf, type Card, type Me as MeT, type Profile, type Side } from './src/api';
@@ -19,6 +19,7 @@ import { ClockSwitch } from './src/ui/ClockSwitch';
 import { Logo } from './src/ui/Logo';
 import { Notes } from './src/ui/Notes';
 import { soundsStart } from './src/sounds';
+import { TabBar } from './src/ui/TabBar';
 import { THEME } from './src/ui/theme';
 
 type Tab = 'feed' | 'map' | 'following' | 'alerts' | 'experiment' | 'me';
@@ -46,6 +47,16 @@ export default function App() {
     api.people().then(setCards, (e: Error) => say(e.message));
   }, [api]);
 
+  // THE SWITCH: the page fades through as the whole app changes sides, so the flip reads as one act
+  const fade = useRef(new Animated.Value(1)).current;
+  const flip = useCallback((s: Side) => {
+    if (s === side) return;
+    Animated.timing(fade, { toValue: 0, duration: 110, useNativeDriver: true }).start(() => {
+      setSide(s);
+      Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+    });
+  }, [side, fade]);
+
   const t = THEME[side];
   if (site === undefined) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   const ctx: Ctx | null = api ? { api, side, cards, profiles, me, pictureHeaders: headers, openProfile: setLane, reloadMe, say } : null;
@@ -59,13 +70,13 @@ export default function App() {
                        paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10, gap: 10 }}>
           {side === 'life' && <Notes />}
           <Logo side={side} />
-          <ClockSwitch side={side} onFlip={setSide} />
+          <ClockSwitch side={side} onFlip={flip} />
         </View>
         {!ctx ? (
           <NoSite onSet={findSite} />
         ) : (
           <CtxOf.Provider value={ctx}>
-            <View style={{ flex: 1 }}>
+            <Animated.View style={{ flex: 1, opacity: fade }}>
               {lane ? <ProfileScreen key={`${lane}-${side}`} lane={lane} onClose={() => setLane(null)} />
                 : tab === 'feed' ? <Feed key={side} onProfiles={setProfiles} />
                 : tab === 'map' && side === 'life' ? <MapScreen />
@@ -74,15 +85,9 @@ export default function App() {
                 : tab === 'alerts' ? <Alerts />
                 : tab === 'experiment' ? <Experiment />
                 : <Me onSiteChanged={findSite} />}
-            </View>
-            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.card }}>
-              {TABS.filter(([k]) => k !== 'map' || side === 'life').map(([k, label]) => (
-                <Pressable key={k} onPress={() => { setLane(null); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
-                           style={{ flex: 1, paddingVertical: 12 }}>
-                  <Text style={{ textAlign: 'center', fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: (tab === k || (tab === 'map' && side === 'work' && k === 'feed')) && !lane ? t.accent : t.dim }}>{label}</Text>
-                </Pressable>
-              ))}
-            </View>
+            </Animated.View>
+            <TabBar side={side} tabs={TABS.filter(([k]) => k !== 'map' || side === 'life')}
+                    chosen={lane ? null : tab === 'map' && side === 'work' ? 'feed' : tab} onPick={(k) => { setLane(null); setTab(k); }} />
           </CtxOf.Provider>
         )}
         {note && (

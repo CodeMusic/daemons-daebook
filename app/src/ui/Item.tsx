@@ -9,6 +9,7 @@ import { ago, commentsShown, momentWords, nameOf, recount, wordsToSend, writes }
 import { hear, hearFrom, speakingOf, useHearing } from '../player';
 import { Faces } from './Faces';
 import { Sprite } from './Sprite';
+import { cardStyle } from './Placeholder';
 import { THEME } from './theme';
 
 function Head({ by, at }: { by: string; at: string }) {
@@ -79,7 +80,7 @@ export function PostItem({ p }: { p: Post }) {
   const [r, react] = useReact(p.id, p.reactions);
   const [comments, setComments] = useState(p.comments);
   return (
-    <View style={{ backgroundColor: t.card, borderRadius: 14, padding: 14, marginBottom: 10 }}>
+    <View style={[cardStyle('life'), { padding: 14 }]}>
       <Head by={p.by} at={p.at} />
       {p.place && <Text style={{ color: t.dim, fontSize: 12, marginTop: 6 }}>at {p.place}</Text>}
       <Text style={{ color: t.ink, marginTop: 8, fontSize: 15, lineHeight: 21 }}>{p.words}</Text>
@@ -162,7 +163,7 @@ export function WorkItemCard({ w }: { w: WorkItem }) {
   const { side } = useDaebook(), t = THEME[side];
   const [r, react] = useReact(w.id, w.reactions);
   return (
-    <View style={{ backgroundColor: t.card, borderRadius: 10, borderWidth: 1, borderColor: t.line, padding: 14, marginBottom: 10 }}>
+    <View style={[cardStyle('work'), { padding: 14 }]}>
       <Head by={w.by} at={w.at} />
       <Text style={{ color: t.accent, fontWeight: '800', letterSpacing: 1, fontSize: 12, marginTop: 8 }}>{w.kind}</Text>
       <Text style={{ color: t.ink, marginTop: 4, fontSize: 15, lineHeight: 21 }}>{w.words}</Text>

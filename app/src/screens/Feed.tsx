@@ -7,6 +7,7 @@ import type { Moment, Post, Profile, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
 import { weave, wordsToSend, writes } from '../model';
 import { MomentCard, PostItem, WorkItemCard } from '../ui/Item';
+import { Placeholder } from '../ui/Placeholder';
 import { THEME } from '../ui/theme';
 
 type Row = { kind: 'post'; p: Post } | { kind: 'moment'; m: Moment } | { kind: 'work'; w: WorkItem };
@@ -47,7 +48,7 @@ export function Feed({ onProfiles, by }: { onProfiles: (p: Profile[]) => void; b
       renderItem={({ item }) => (item.kind === 'post' ? <PostItem p={item.p} /> : item.kind === 'moment' ? <MomentCard m={item.m} /> : <WorkItemCard w={item.w} />)}
       refreshControl={<RefreshControl refreshing={busy && rows.length === 0} onRefresh={() => load()} tintColor={t.dim} />}
       onEndReached={() => { if (more && !busy && rows.length) load(idOf(rows[rows.length - 1])); }}
-      ListEmptyComponent={busy ? null : <Text style={{ color: t.dim, textAlign: 'center', marginTop: 40 }}>
+      ListEmptyComponent={busy ? <Placeholder side={side} /> : <Text style={{ color: t.dim, textAlign: 'center', marginTop: 40 }}>
         {side === 'life' ? 'Nobody has posted yet.' : 'Nothing on the record yet.'}</Text>}
     />
   );
