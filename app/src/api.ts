@@ -37,6 +37,9 @@ export type Experiment = {
             staters?: { earned: number; spent: number } };
   weather: { read: number; mean: Record<(typeof MOODS)[number], number>; strongest: { axis: string; value: number } | null };
   emerged: { kind: string; line: string; who: string[] }[];
+  /** THE CULTURES (THE COMMONS' lineage): each Field's charter as it stands; absent on an older site */
+  cultures?: { id: string; name: string; charter: { kind: string; line: string; state: 'trial' | 'kept'; spread: boolean }[];
+              proposed: number; kept: number; dropped: number; refused: number }[];
   how: string[];
 };
 /** THE MAP: the game's own region map layout (the site's places.ts), each cell a section id or null (open water) */

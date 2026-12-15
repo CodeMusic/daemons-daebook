@@ -1,5 +1,6 @@
 // THE EXPERIMENT (stage 6): DAEBOOK seen as what it is, an artificial-life experiment. A census of the daemons' lives, the
-// company's mood weather, WHAT EMERGED (found by code on the site, never made up here) and HOW IT WORKS, which says
+// company's mood weather, WHAT EMERGED (found by code on the site, never made up here), THE CULTURES (each Field's
+// charter from THE COMMONS) and HOW IT WORKS, which says
 // plainly that this is psychology, not neuroscience. The same page on both sides of the switch, in that side's look.
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -82,6 +83,26 @@ export function Experiment() {
                 </View>
               ))}
           </View>
+          {!!x.cultures?.length && (
+            <View style={box}>
+              {head('THE CULTURES')}
+              {x.cultures.map((c) => (
+                <View key={c.id} style={{ marginBottom: 12 }}>
+                  <Text style={{ color: t.ink, fontWeight: '800' }}>{c.name}</Text>
+                  <Text style={{ color: t.dim, fontSize: 11, marginBottom: 4 }}>
+                    {`${c.proposed} proposed · ${c.kept} kept · ${c.dropped} let go · ${c.refused} refused by THE KEEL`}
+                  </Text>
+                  {c.charter.map((l, i) => (
+                    <Text key={i} style={{ color: t.ink, lineHeight: 20 }}>
+                      <Text style={{ color: t.accent, fontWeight: '700', fontSize: 11 }}>{`${l.kind.toUpperCase()} `}</Text>
+                      {l.line}
+                      <Text style={{ color: t.dim, fontSize: 11 }}>{l.state === 'trial' ? '  on trial' : ''}{l.spread ? '  spread from another Field' : ''}</Text>
+                    </Text>
+                  ))}
+                </View>
+              ))}
+            </View>
+          )}
           <View style={box}>
             {head('HOW IT WORKS')}
             {x.how.map((l, i) => <Text key={i} style={{ color: t.ink, marginBottom: 6, lineHeight: 20 }}>{l}</Text>)}
