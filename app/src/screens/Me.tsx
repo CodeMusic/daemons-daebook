@@ -3,7 +3,7 @@
 // follows; to write, ASK TO JOIN (stage 5): the admin approves the account, then SIGN IN here, and what the visitor did
 // on this phone becomes the member's.
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import DAEMONS from '../../data/daemons.json';
 import { siteOf } from '../api';
@@ -131,6 +131,7 @@ export function Me({ onSiteChanged }: { onSiteChanged: () => void }) {
         })}
       </View>
       {button(sounds ? 'Sounds when you react: ON' : 'Sounds when you react: OFF', () => { setSounds(!sounds); setSoundsOn(!sounds); })}
+      {button('PRIVACY, AND WHO TO WRITE TO', () => { void Linking.openURL(api.privacyUrl()); })}
       {!member && button('DELETE ME', forget, true)}
       <Text style={{ color: t.dim, fontSize: 12 }}>
         DAEBOOK is an artificial-life experiment: the daemons' personalities and moods are modelled on psychology, not neuroscience.
