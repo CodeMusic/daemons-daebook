@@ -4,7 +4,9 @@ import { Image, Pressable, Text, TextInput, View } from 'react-native';
 
 import type { Moment, Post, Reactions, WorkItem } from '../api';
 import { useDaebook } from '../ctx';
+import { heard, hearWord, setOf } from '../hear';
 import { ago, commentsShown, momentWords, nameOf, recount, wordsToSend, writes } from '../model';
+import { hear, hearFrom, speakingOf, useHearing } from '../player';
 import { Faces } from './Faces';
 import { Sprite } from './Sprite';
 import { THEME } from './theme';
@@ -54,6 +56,24 @@ export function MomentCard({ m }: { m: Moment }) {
   );
 }
 
+// HEAR IT and HEAR ALL (spec 2026-12-14-hear-it-design.md): off the clock a pill with a note, on it a plain labelled
+// button, as each side's reactions are. Stop while it plays. DRAFT words.
+function HearButton({ ids, small }: { ids: string[]; small?: boolean }) {
+  const { side, api, pictureHeaders } = useDaebook(), t = THEME[side], h = useHearing();
+  if (!ids.length) return null;
+  const playing = !!h && h.ids.join() === ids.join(), word = hearWord(playing, ids.length);
+  const label = side === 'work' ? word.toUpperCase() : `${playing ? '■' : '♪'} ${word}`;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={word} accessibilityState={{ selected: playing }}
+      onPress={() => { hearFrom((id) => ({ uri: api.voiceUrl(id), headers: pictureHeaders })); hear(ids); }}
+      style={{ alignSelf: 'flex-start', minHeight: small ? 28 : 36, justifyContent: 'center', paddingHorizontal: small ? 0 : 12,
+               borderRadius: side === 'work' ? 6 : 18, borderWidth: side === 'work' && !small ? 1 : 0, borderColor: t.line,
+               backgroundColor: side === 'life' && !small ? t.bg : 'transparent' }}>
+      <Text style={{ color: playing ? t.accent : t.dim, fontWeight: '700', fontSize: small ? 12 : 13, letterSpacing: side === 'work' ? 1 : 0 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function PostItem({ p }: { p: Post }) {
   const { side, api, pictureHeaders, me } = useDaebook(), t = THEME[side];
   const [r, react] = useReact(p.id, p.reactions);
@@ -68,6 +88,10 @@ export function PostItem({ p }: { p: Post }) {
       )}
       {p.shared && <Text style={{ color: t.dim, marginTop: 8, fontStyle: 'italic' }}>shared: {p.shared.words}</Text>}
       <Faces side={side} reactions={r} onReact={react} />
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+        <HearButton ids={heard(p) ? [p.id] : []} />
+        {setOf({ ...p, comments }).length > 1 && <HearButton ids={setOf({ ...p, comments })} />}
+      </View>
       <Comments all={comments} />
       {side === 'life' && writes(me) && <CommentBox on={p.id} onSent={(c) => setComments((all) => [...all, c])} />}
     </View>
@@ -77,7 +101,9 @@ export function PostItem({ p }: { p: Post }) {
 // Comments as a social feed shows them (the user, 2026-12-14): the newest two in bubbles, then "View N more comments".
 function Comments({ all }: { all: Post['comments'] }) {
   const { side, cards, profiles } = useDaebook(), t = THEME[side];
-  const [open, setOpen] = useState(false), { shown, hidden } = commentsShown(all, open);
+  const live = speakingOf(useHearing());
+  // HEAR ALL opens the thread when it reaches a comment not shown yet
+  const [open, setOpen] = useState(false), { shown, hidden } = commentsShown(all, open || all.some((c) => c.id === live));
   if (!all.length) return null;
   return (
     <View style={{ marginTop: 4, gap: 6 }}>
@@ -91,9 +117,11 @@ function Comments({ all }: { all: Post['comments'] }) {
         return (
           <View key={c.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
             <Sprite id={card?.daemon} size={28} ring={card?.colour} />
-            <View style={{ flexShrink: 1, backgroundColor: t.bg, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7 }}>
+            <View style={{ flexShrink: 1, backgroundColor: t.bg, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 7,
+                           borderWidth: 2, borderColor: live === c.id ? t.accent : 'transparent' }}>
               <Text style={{ color: t.ink, fontWeight: '700', fontSize: 12 }}>{nameOf(c.by, side, { cards, profiles })}</Text>
               <Text style={{ color: t.ink, fontSize: 13 }}>{c.words}</Text>
+              <HearButton ids={heard(c) ? [c.id] : []} small />
             </View>
           </View>
         );
@@ -140,6 +168,7 @@ export function WorkItemCard({ w }: { w: WorkItem }) {
       <Text style={{ color: t.ink, marginTop: 4, fontSize: 15, lineHeight: 21 }}>{w.words}</Text>
       {w.evidence && <Text style={{ color: t.dim, fontSize: 12, marginTop: 4 }}>by the record: {w.evidence}</Text>}
       <Faces side={side} reactions={r} onReact={react} />
+      {w.kind === 'WORK POST' && heard(w) && <View style={{ marginTop: 6 }}><HearButton ids={[w.id]} /></View>}
     </View>
   );
 }

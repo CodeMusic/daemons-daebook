@@ -118,6 +118,8 @@ export class Daebook {
   profile(lane: string) { return this.call<{ profile: DaemonProfile; card: Card | null }>('GET', `/profile/${encodeURIComponent(lane)}`); }
   experiment() { return this.call<Experiment>('GET', '/experiment'); }
   pictureUrl(id: string) { return `${this.site}/api/daebook/picture/${id}.png`; }
+  /** HEAR IT: a post's or comment's voice, made by the site (the viewer's own key, as a picture's) */
+  voiceUrl(id: string) { return `${this.site}/api/daebook/voice/${id}.mp3`; }
   async pictureHeaders(): Promise<Record<string, string>> {
     const signed = await this.member.get();
     return signed ? { authorization: `Bearer ${signed}` } : { 'x-daebook-visitor': await this.token() };
