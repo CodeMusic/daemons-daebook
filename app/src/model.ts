@@ -1,6 +1,6 @@
 // What the screens show, worked out from what the site sent: names, the faces' words, ALERTS. Pure, so it is tested.
 // Every word a person reads here is DRAFT until the user approves it.
-import type { Card, DaemonProfile, LifeFeed, Moment, Profile, Side, WorkFeed, WorkItem } from './api';
+import type { Card, DaemonProfile, LifeFeed, MapView, Moment, Profile, Side, WorkFeed, WorkItem } from './api';
 
 /** the two sides, by the names card F gave them */
 export const SIDE_NAME: Record<Side, string> = { life: 'OFF THE CLOCK', work: 'ON THE CLOCK' };
@@ -130,3 +130,22 @@ export function weave<P extends { at: string }>(posts: readonly P[], moments: re
 /** a moment in words: "APP asked STORY to be friends", "APP and STORY are friends now" (DRAFT) */
 export const momentWords = (m: Moment, name: (who: string) => string) =>
   m.state === 'friends' ? `${name(m.from)} and ${name(m.to)} are friends now` : `${name(m.from)} asked ${name(m.to)} to be friends`;
+
+/** THE MAP: one region's grid as cells to draw: what each is, how many posts are pinned on it, and the cell a town's name
+ *  is written beside (its first, reading left to right, top to bottom; a town spans cells) */
+export type MapCell = { id: string | null; kind: 'town' | 'route' | 'place' | 'water'; pins: number; label: string | null; above: boolean };
+export function mapCells(m: Pick<MapView, 'sections' | 'pins'>, grid: (string | null)[][]): MapCell[][] {
+  const pins = new Map(m.pins.map((p) => [p.section, p.count])), named = new Set<string>(), pinned = new Set<string>();
+  // two towns' names on one row closer than four cells: the second is written above, so they never overlap
+  const lastBelow = new Map<number, number>();
+  return grid.map((row, y) => row.map((id, x) => {
+    const s = id ? m.sections[id] : undefined;
+    if (!id || !s) return { id: null, kind: 'water' as const, pins: 0, label: null, above: false };
+    const label = s.kind === 'town' && !named.has(s.name) ? (named.add(s.name), s.name) : null;
+    // a section's pin is drawn once, on its first cell
+    const n = pinned.has(id) ? 0 : (pinned.add(id), pins.get(id) ?? 0);
+    let above = false;
+    if (label) { const last = lastBelow.get(y); if (last !== undefined && x - last < 4) above = true; else lastBelow.set(y, x); }
+    return { id, kind: s.kind, pins: n, label, above };
+  }));
+}

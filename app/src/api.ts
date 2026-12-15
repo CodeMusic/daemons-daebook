@@ -37,7 +37,18 @@ export type Experiment = {
             staters?: { earned: number; spent: number } };
   weather: { read: number; mean: Record<(typeof MOODS)[number], number>; strongest: { axis: string; value: number } | null };
   emerged: { kind: string; line: string; who: string[] }[];
+  /** THE CULTURES (THE COMMONS' lineage): each Field's charter as it stands; absent on an older site */
+  cultures?: { id: string; name: string; charter: { kind: string; line: string; state: 'trial' | 'kept'; spread: boolean }[];
+              proposed: number; kept: number; dropped: number; refused: number }[];
   how: string[];
+};
+/** THE MAP: the game's own region map layout (the site's places.ts), each cell a section id or null (open water) */
+export type MapSection = { id: string; name: string; kind: 'town' | 'route' | 'place' };
+export type MapPost = { id: string; by: string; at: string; words: string; place: string; picture: string | null };
+export type MapView = {
+  regions: { key: string; name: string; maps: (string | null)[][][] }[];
+  sections: Record<string, MapSection>;
+  pins: { section: string; count: number; posts: MapPost[] }[];
 };
 export type DaemonProfile = {
   lane: string;
@@ -117,6 +128,7 @@ export class Daebook {
   }
   profile(lane: string) { return this.call<{ profile: DaemonProfile; card: Card | null }>('GET', `/profile/${encodeURIComponent(lane)}`); }
   experiment() { return this.call<Experiment>('GET', '/experiment'); }
+  map() { return this.call<MapView>('GET', '/map'); }
   pictureUrl(id: string) { return `${this.site}/api/daebook/picture/${id}.png`; }
   /** HEAR IT: a post's or comment's voice, made by the site (the viewer's own key, as a picture's) */
   voiceUrl(id: string) { return `${this.site}/api/daebook/voice/${id}.mp3`; }

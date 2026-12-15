@@ -12,6 +12,7 @@ import { Alerts } from './src/screens/Alerts';
 import { Experiment } from './src/screens/Experiment';
 import { Feed } from './src/screens/Feed';
 import { Following } from './src/screens/Following';
+import { MapScreen } from './src/screens/Map';
 import { Me } from './src/screens/Me';
 import { ProfileScreen } from './src/screens/Profile';
 import { ClockSwitch } from './src/ui/ClockSwitch';
@@ -20,8 +21,9 @@ import { Notes } from './src/ui/Notes';
 import { soundsStart } from './src/sounds';
 import { THEME } from './src/ui/theme';
 
-type Tab = 'feed' | 'following' | 'alerts' | 'experiment' | 'me';
-const TABS: [Tab, string][] = [['feed', 'FEED'], ['following', 'FOLLOWING'], ['alerts', 'ALERTS'], ['experiment', 'EXPERIMENT'], ['me', 'ME']];
+type Tab = 'feed' | 'map' | 'following' | 'alerts' | 'experiment' | 'me';
+// THE MAP is OFF THE CLOCK's alone: trips are a life, never work
+const TABS: [Tab, string][] = [['feed', 'FEED'], ['map', 'MAP'], ['following', 'FOLLOWING'], ['alerts', 'ALERTS'], ['experiment', 'EXPERIMENT'], ['me', 'ME']];
 
 export default function App() {
   const [site, setSite] = useState<string | null | undefined>(undefined);
@@ -66,16 +68,18 @@ export default function App() {
             <View style={{ flex: 1 }}>
               {lane ? <ProfileScreen key={`${lane}-${side}`} lane={lane} onClose={() => setLane(null)} />
                 : tab === 'feed' ? <Feed key={side} onProfiles={setProfiles} />
+                : tab === 'map' && side === 'life' ? <MapScreen />
+                : tab === 'map' ? <Feed key={side} onProfiles={setProfiles} />
                 : tab === 'following' ? <Following />
                 : tab === 'alerts' ? <Alerts />
                 : tab === 'experiment' ? <Experiment />
                 : <Me onSiteChanged={findSite} />}
             </View>
             <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.card }}>
-              {TABS.map(([k, label]) => (
+              {TABS.filter(([k]) => k !== 'map' || side === 'life').map(([k, label]) => (
                 <Pressable key={k} onPress={() => { setLane(null); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
                            style={{ flex: 1, paddingVertical: 12 }}>
-                  <Text style={{ textAlign: 'center', fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: tab === k && !lane ? t.accent : t.dim }}>{label}</Text>
+                  <Text style={{ textAlign: 'center', fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: (tab === k || (tab === 'map' && side === 'work' && k === 'feed')) && !lane ? t.accent : t.dim }}>{label}</Text>
                 </Pressable>
               ))}
             </View>
