@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.codemusic.daebook",
       "appleTeamId": "DR37K85CJL",
       "supportsTablet": true,
-      "buildNumber": "10",
+      "buildNumber": "11",
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
