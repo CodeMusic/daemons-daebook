@@ -162,6 +162,17 @@ export class Daebook {
   befriend(lane: string) { return this.call('POST', '', { do: 'befriend', to: `lane:${lane}` }); }
   unfriend(lane: string) { return this.call('POST', '', { do: 'unfriend', to: `lane:${lane}` }); }
 
+  /** ME's DELETE MY ACCOUNT for a member (the user, 2026-12-15; App Review 5.1.1(v)): with the password again, the site
+   *  deletes the account and takes down everything of theirs; the phone forgets the sign-in. Never the lead's. */
+  async deleteAccount(password: string) {
+    const signed = await this.member.get();
+    if (!signed) throw new Refused('Sign in first.', 401);
+    const r = await this.fetch(`${this.site}/api/apps/delete-account`, { method: 'POST', body: JSON.stringify({ password }),
+      headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${signed}` } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Refused(j?.error ?? `The site answered ${r.status}.`, r.status);
+    await this.member.set(null);
+  }
   /** ME's DELETE ME: the site forgets the visitor, and so does the phone */
   async forget() { await this.call('DELETE', '/me'); await this.keep.set(null); }
 }

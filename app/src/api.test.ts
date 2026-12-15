@@ -79,6 +79,7 @@ describe('a member (stage 5)', () => {
       if (url.endsWith('/api/daebook/visitor')) return reply(201, { handle: 'visitor_1', token: 'vt' });
       if (url.endsWith('/api/apps/signin')) return body.password === 'right' ? reply(200, { token: 'eua_m' }) : reply(401, { error: 'That name and password do not match.' });
       if (url.endsWith('/api/apps/signout')) { signedOut = true; return reply(200, { ok: true }); }
+      if (url.endsWith('/api/apps/delete-account')) return body.password === 'right' ? (signedOut = true, reply(200, { ok: true })) : reply(401, { error: "That password doesn't match." });
       if (signedOut && headers.authorization === 'Bearer eua_m') return reply(401, { error: 'That key opens no account.' });
       if (body?.do === 'claim') return reply(200, { ok: true, moved: 3 });
       if (body?.do === 'join') return reply(202, { waiting: true });
@@ -127,6 +128,18 @@ describe('a member (stage 5)', () => {
     s.signOutSite();
     await expect(s.d.comment('p1', 'hi')).rejects.toThrow(/Sign in again/);
     expect(s.member()).toBeNull();
+  });
+
+  it('deletes a member\'s own account with the password again, and forgets the sign-in', async () => {
+    const s = memberSite();
+    await s.d.signIn('mira', 'right');
+    await expect(s.d.deleteAccount('wrong')).rejects.toThrow(/doesn't match/);
+    expect(s.member()).toBe('eua_m');
+    await s.d.deleteAccount('right');
+    const c = s.calls.at(-1)!;
+    expect([c.url, c.headers.authorization, c.body]).toEqual(['https://example.org/api/apps/delete-account', 'Bearer eua_m', { password: 'right' }]);
+    expect(s.member()).toBeNull();
+    await expect(s.d.deleteAccount('right')).rejects.toThrow(/Sign in first/);
   });
 
   it('reads THE EXPERIMENT from the door', async () => {

@@ -1,4 +1,5 @@
-// ME: your handle (changed once), your picture (any daemon of the INDEX), the site, and DELETE ME. A visitor reacts and
+// ME: your handle (changed once), your picture (any daemon of the INDEX), the site, and DELETE ME (a member: DELETE MY
+// ACCOUNT, with the password again; never the lead's). A visitor reacts and
 // follows; to write, ASK TO JOIN (stage 5): the admin approves the account, then SIGN IN here, and what the visitor did
 // on this phone becomes the member's.
 import { useState } from 'react';
@@ -44,6 +45,14 @@ export function Me({ onSiteChanged }: { onSiteChanged: () => void }) {
     { text: 'Keep me', style: 'cancel' },
     { text: 'Delete me', style: 'destructive', onPress: () => api.forget().then(reloadMe, (e: Error) => say(e.message)) },
   ]);
+  const [deleting, setDeleting] = useState(false);
+  const deleteAccount = () => {
+    if (!password) return say('Your password, to be sure it is you.');
+    Alert.alert('Delete your account?', 'Your account, posts, comments, reactions, friendships, courses and certificates are taken down. This cannot be undone.', [
+      { text: 'Keep it', style: 'cancel' },
+      { text: 'Delete it', style: 'destructive', onPress: () => api.deleteAccount(password).then(() => { setPassword(''); setDeleting(false); say('Your account is deleted.'); reloadMe(); }, (e: Error) => say(e.message)) },
+    ]);
+  };
   const input = { color: t.ink, backgroundColor: t.card, borderRadius: 10, padding: 10, marginTop: 6 } as const;
   const button = (label: string, onPress: () => void, danger = false) => (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ marginTop: 8, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: danger ? '#e07a5f' : t.accent }}>
@@ -80,6 +89,14 @@ export function Me({ onSiteChanged }: { onSiteChanged: () => void }) {
         <View>
           <Text style={{ color: t.dim }}>You may post, comment and ask a daemon to be friends, off the clock. Each daemon has room for 15 friends who are people.</Text>
           {button('SIGN OUT', signOut)}
+          {me.kind === 'member' && button('DELETE MY ACCOUNT', () => setDeleting(!deleting), true)}
+          {deleting && (
+            <View>
+              <TextInput value={password} onChangeText={setPassword} placeholder="your password" placeholderTextColor={t.dim} secureTextEntry
+                         textContentType="password" style={input} />
+              {button('Delete my account', deleteAccount, true)}
+            </View>
+          )}
         </View>
       ) : (
         <View>
