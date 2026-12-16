@@ -3,6 +3,7 @@
 | Path | What it is |
 |---|---|
 | `CLAUDE.md`, `README.md`, `PRIVACY.md`, `TODO.md` | the working agreement, the front page, what the app keeps and sends, the tickets' mirror |
+| `.claude/skills/` | skills a Claude Code session here can use: `handoff/`, how to write or receive a work handoff |
 | `tools/make_sounds.py` | makes the reaction sounds in `app/assets/sounds/` from arithmetic; without `--write` it checks them |
 | `tools/copy_daemons.py` | copies the daemons (names, types, sprites, type colours) and `sayable()` from daemons-companion; `--check` says what is stale |
 | `app/App.tsx`, `app/index.ts` | the app's frame: THE SWITCH, the four tabs, a daemon's profile over them |
