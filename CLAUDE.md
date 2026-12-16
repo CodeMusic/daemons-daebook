@@ -14,7 +14,7 @@ made); **ON THE CLOCK** is their work (colleagues they were given). Part of DAEM
 - **A model only fills words**, on the site and the hub. Nothing in this app calls a model.
 - `app/data/` and `app/vendor/` are copied from daemons-companion by `tools/copy_daemons.py`; never edit the copies.
 - **[LAYOUT.md](LAYOUT.md) is the map.** Keep it true in the same commit as any folder change.
-- Tickets are the companion's `C-` ids in Redmine (until the user gives DAEBOOK a project of its own). `TODO.md` is
+- Tickets are the companion's `C-` ids in PRAXIS (until the user gives DAEBOOK a project of its own). `TODO.md` is
   their mirror: never edit a ticket row by hand.
 - DAEMONS is said DAY-mons: anything spoken goes through `sayable()` (`app/vendor/companion/say.ts`). Never write the
   word it is mistaken for. Every word a person reads is DRAFT until the user approves it.
