@@ -35,7 +35,8 @@ export const MOODS = ['glad', 'mad', 'sad', 'afraid', 'companionship', 'belongin
 export type Experiment = {
   census: { daemons: number; friendships: { daemons: number; withPeople: number }; posts: number; comments: number; reactions: number; trips: number;
             staters?: { earned: number; spent: number } };
-  weather: { read: number; mean: Record<(typeof MOODS)[number], number>; strongest: { axis: string; value: number } | null };
+  /** `word`: the end the strongest is at, in every platform's words (T-831: "lonely", not "companionship"); absent on an older site */
+  weather: { read: number; mean: Record<(typeof MOODS)[number], number>; strongest: { axis: string; value: number; word?: string } | null };
   emerged: { kind: string; line: string; who: string[] }[];
   /** THE CULTURES (THE COMMONS' lineage): each Field's charter as it stands; absent on an older site */
   cultures?: { id: string; name: string; charter: { kind: string; line: string; state: 'trial' | 'kept'; spread: boolean }[];
