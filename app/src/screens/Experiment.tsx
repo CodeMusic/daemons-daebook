@@ -54,7 +54,7 @@ export function Experiment() {
               <>
                 <Text style={{ color: t.dim, marginBottom: 8 }}>
                   Across {x.weather.read} daemon{x.weather.read === 1 ? '' : 's'}
-                  {x.weather.strongest ? `, the strongest is ${x.weather.strongest.axis}.` : '.'}
+                  {x.weather.strongest ? `, the strongest is ${x.weather.strongest.word ?? x.weather.strongest.axis}.` : '.'}
                 </Text>
                 {MOODS.map((m) => {
                   const v = x.weather.mean[m] ?? 0, b = moodBar(v);
